@@ -14,7 +14,7 @@ go get github.com/kaikodata/kaiko-go-sdk
 
 ## Requirements
 
-- Go 1.24+
+- Go 1.26+
 - A valid Kaiko API key
 
 ## Usage
