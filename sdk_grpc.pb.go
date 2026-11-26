@@ -22,8 +22,10 @@ import (
 	derivatives_instrument_metrics_v1 "github.com/kaikodata/kaiko-go-sdk/stream/derivatives_instrument_metrics_v1"
 	evm_oracle_v1 "github.com/kaikodata/kaiko-go-sdk/stream/evm_oracle_v1"
 	exotic_indices_v1 "github.com/kaikodata/kaiko-go-sdk/stream/exotic_indices_v1"
+	index_aggregated_ob_v1 "github.com/kaikodata/kaiko-go-sdk/stream/index_aggregated_ob_v1"
 	index_forex_rate_v1 "github.com/kaikodata/kaiko-go-sdk/stream/index_forex_rate_v1"
 	index_multi_assets_v1 "github.com/kaikodata/kaiko-go-sdk/stream/index_multi_assets_v1"
+	index_ob_rate_v1 "github.com/kaikodata/kaiko-go-sdk/stream/index_ob_rate_v1"
 	index_v1 "github.com/kaikodata/kaiko-go-sdk/stream/index_v1"
 	iv_svi_parameters_v1 "github.com/kaikodata/kaiko-go-sdk/stream/iv_svi_parameters_v1"
 	market_update_v1 "github.com/kaikodata/kaiko-go-sdk/stream/market_update_v1"
@@ -2795,6 +2797,486 @@ var StreamEvmOracleServiceV1_ServiceDesc = grpc.ServiceDesc{
 		{
 			StreamName:    "Subscribe",
 			Handler:       _StreamEvmOracleServiceV1_Subscribe_Handler,
+			ServerStreams: true,
+		},
+	},
+	Metadata: "sdk/sdk.proto",
+}
+
+const (
+	StreamIndexAggregatedOBServiceV1_Subscribe_FullMethodName = "/kaikosdk.StreamIndexAggregatedOBServiceV1/Subscribe"
+)
+
+// StreamIndexAggregatedOBServiceV1Client is the client API for StreamIndexAggregatedOBServiceV1 service.
+//
+// For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
+type StreamIndexAggregatedOBServiceV1Client interface {
+	// Subscribe
+	Subscribe(ctx context.Context, in *index_aggregated_ob_v1.StreamIndexAggregatedOBRequestV1, opts ...grpc.CallOption) (StreamIndexAggregatedOBServiceV1_SubscribeClient, error)
+}
+
+type streamIndexAggregatedOBServiceV1Client struct {
+	cc grpc.ClientConnInterface
+}
+
+func NewStreamIndexAggregatedOBServiceV1Client(cc grpc.ClientConnInterface) StreamIndexAggregatedOBServiceV1Client {
+	return &streamIndexAggregatedOBServiceV1Client{cc}
+}
+
+func (c *streamIndexAggregatedOBServiceV1Client) Subscribe(ctx context.Context, in *index_aggregated_ob_v1.StreamIndexAggregatedOBRequestV1, opts ...grpc.CallOption) (StreamIndexAggregatedOBServiceV1_SubscribeClient, error) {
+	stream, err := c.cc.NewStream(ctx, &StreamIndexAggregatedOBServiceV1_ServiceDesc.Streams[0], StreamIndexAggregatedOBServiceV1_Subscribe_FullMethodName, opts...)
+	if err != nil {
+		return nil, err
+	}
+	x := &streamIndexAggregatedOBServiceV1SubscribeClient{stream}
+	if err := x.ClientStream.SendMsg(in); err != nil {
+		return nil, err
+	}
+	if err := x.ClientStream.CloseSend(); err != nil {
+		return nil, err
+	}
+	return x, nil
+}
+
+type StreamIndexAggregatedOBServiceV1_SubscribeClient interface {
+	Recv() (*index_aggregated_ob_v1.StreamIndexAggregatedOBResponseV1, error)
+	grpc.ClientStream
+}
+
+type streamIndexAggregatedOBServiceV1SubscribeClient struct {
+	grpc.ClientStream
+}
+
+func (x *streamIndexAggregatedOBServiceV1SubscribeClient) Recv() (*index_aggregated_ob_v1.StreamIndexAggregatedOBResponseV1, error) {
+	m := new(index_aggregated_ob_v1.StreamIndexAggregatedOBResponseV1)
+	if err := x.ClientStream.RecvMsg(m); err != nil {
+		return nil, err
+	}
+	return m, nil
+}
+
+// StreamIndexAggregatedOBServiceV1Server is the server API for StreamIndexAggregatedOBServiceV1 service.
+// All implementations must embed UnimplementedStreamIndexAggregatedOBServiceV1Server
+// for forward compatibility
+type StreamIndexAggregatedOBServiceV1Server interface {
+	// Subscribe
+	Subscribe(*index_aggregated_ob_v1.StreamIndexAggregatedOBRequestV1, StreamIndexAggregatedOBServiceV1_SubscribeServer) error
+	mustEmbedUnimplementedStreamIndexAggregatedOBServiceV1Server()
+}
+
+// UnimplementedStreamIndexAggregatedOBServiceV1Server must be embedded to have forward compatible implementations.
+type UnimplementedStreamIndexAggregatedOBServiceV1Server struct {
+}
+
+func (UnimplementedStreamIndexAggregatedOBServiceV1Server) Subscribe(*index_aggregated_ob_v1.StreamIndexAggregatedOBRequestV1, StreamIndexAggregatedOBServiceV1_SubscribeServer) error {
+	return status.Errorf(codes.Unimplemented, "method Subscribe not implemented")
+}
+func (UnimplementedStreamIndexAggregatedOBServiceV1Server) mustEmbedUnimplementedStreamIndexAggregatedOBServiceV1Server() {
+}
+
+// UnsafeStreamIndexAggregatedOBServiceV1Server may be embedded to opt out of forward compatibility for this service.
+// Use of this interface is not recommended, as added methods to StreamIndexAggregatedOBServiceV1Server will
+// result in compilation errors.
+type UnsafeStreamIndexAggregatedOBServiceV1Server interface {
+	mustEmbedUnimplementedStreamIndexAggregatedOBServiceV1Server()
+}
+
+func RegisterStreamIndexAggregatedOBServiceV1Server(s grpc.ServiceRegistrar, srv StreamIndexAggregatedOBServiceV1Server) {
+	s.RegisterService(&StreamIndexAggregatedOBServiceV1_ServiceDesc, srv)
+}
+
+func _StreamIndexAggregatedOBServiceV1_Subscribe_Handler(srv interface{}, stream grpc.ServerStream) error {
+	m := new(index_aggregated_ob_v1.StreamIndexAggregatedOBRequestV1)
+	if err := stream.RecvMsg(m); err != nil {
+		return err
+	}
+	return srv.(StreamIndexAggregatedOBServiceV1Server).Subscribe(m, &streamIndexAggregatedOBServiceV1SubscribeServer{stream})
+}
+
+type StreamIndexAggregatedOBServiceV1_SubscribeServer interface {
+	Send(*index_aggregated_ob_v1.StreamIndexAggregatedOBResponseV1) error
+	grpc.ServerStream
+}
+
+type streamIndexAggregatedOBServiceV1SubscribeServer struct {
+	grpc.ServerStream
+}
+
+func (x *streamIndexAggregatedOBServiceV1SubscribeServer) Send(m *index_aggregated_ob_v1.StreamIndexAggregatedOBResponseV1) error {
+	return x.ServerStream.SendMsg(m)
+}
+
+// StreamIndexAggregatedOBServiceV1_ServiceDesc is the grpc.ServiceDesc for StreamIndexAggregatedOBServiceV1 service.
+// It's only intended for direct use with grpc.RegisterService,
+// and not to be introspected or modified (even as a copy)
+var StreamIndexAggregatedOBServiceV1_ServiceDesc = grpc.ServiceDesc{
+	ServiceName: "kaikosdk.StreamIndexAggregatedOBServiceV1",
+	HandlerType: (*StreamIndexAggregatedOBServiceV1Server)(nil),
+	Methods:     []grpc.MethodDesc{},
+	Streams: []grpc.StreamDesc{
+		{
+			StreamName:    "Subscribe",
+			Handler:       _StreamIndexAggregatedOBServiceV1_Subscribe_Handler,
+			ServerStreams: true,
+		},
+	},
+	Metadata: "sdk/sdk.proto",
+}
+
+const (
+	StreamIndexAggregatedOBReplayServiceV1_Subscribe_FullMethodName = "/kaikosdk.StreamIndexAggregatedOBReplayServiceV1/Subscribe"
+)
+
+// StreamIndexAggregatedOBReplayServiceV1Client is the client API for StreamIndexAggregatedOBReplayServiceV1 service.
+//
+// For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
+type StreamIndexAggregatedOBReplayServiceV1Client interface {
+	// Subscribe
+	Subscribe(ctx context.Context, in *index_aggregated_ob_v1.StreamIndexAggregatedOBReplayRequestV1, opts ...grpc.CallOption) (StreamIndexAggregatedOBReplayServiceV1_SubscribeClient, error)
+}
+
+type streamIndexAggregatedOBReplayServiceV1Client struct {
+	cc grpc.ClientConnInterface
+}
+
+func NewStreamIndexAggregatedOBReplayServiceV1Client(cc grpc.ClientConnInterface) StreamIndexAggregatedOBReplayServiceV1Client {
+	return &streamIndexAggregatedOBReplayServiceV1Client{cc}
+}
+
+func (c *streamIndexAggregatedOBReplayServiceV1Client) Subscribe(ctx context.Context, in *index_aggregated_ob_v1.StreamIndexAggregatedOBReplayRequestV1, opts ...grpc.CallOption) (StreamIndexAggregatedOBReplayServiceV1_SubscribeClient, error) {
+	stream, err := c.cc.NewStream(ctx, &StreamIndexAggregatedOBReplayServiceV1_ServiceDesc.Streams[0], StreamIndexAggregatedOBReplayServiceV1_Subscribe_FullMethodName, opts...)
+	if err != nil {
+		return nil, err
+	}
+	x := &streamIndexAggregatedOBReplayServiceV1SubscribeClient{stream}
+	if err := x.ClientStream.SendMsg(in); err != nil {
+		return nil, err
+	}
+	if err := x.ClientStream.CloseSend(); err != nil {
+		return nil, err
+	}
+	return x, nil
+}
+
+type StreamIndexAggregatedOBReplayServiceV1_SubscribeClient interface {
+	Recv() (*index_aggregated_ob_v1.StreamIndexAggregatedOBResponseV1, error)
+	grpc.ClientStream
+}
+
+type streamIndexAggregatedOBReplayServiceV1SubscribeClient struct {
+	grpc.ClientStream
+}
+
+func (x *streamIndexAggregatedOBReplayServiceV1SubscribeClient) Recv() (*index_aggregated_ob_v1.StreamIndexAggregatedOBResponseV1, error) {
+	m := new(index_aggregated_ob_v1.StreamIndexAggregatedOBResponseV1)
+	if err := x.ClientStream.RecvMsg(m); err != nil {
+		return nil, err
+	}
+	return m, nil
+}
+
+// StreamIndexAggregatedOBReplayServiceV1Server is the server API for StreamIndexAggregatedOBReplayServiceV1 service.
+// All implementations must embed UnimplementedStreamIndexAggregatedOBReplayServiceV1Server
+// for forward compatibility
+type StreamIndexAggregatedOBReplayServiceV1Server interface {
+	// Subscribe
+	Subscribe(*index_aggregated_ob_v1.StreamIndexAggregatedOBReplayRequestV1, StreamIndexAggregatedOBReplayServiceV1_SubscribeServer) error
+	mustEmbedUnimplementedStreamIndexAggregatedOBReplayServiceV1Server()
+}
+
+// UnimplementedStreamIndexAggregatedOBReplayServiceV1Server must be embedded to have forward compatible implementations.
+type UnimplementedStreamIndexAggregatedOBReplayServiceV1Server struct {
+}
+
+func (UnimplementedStreamIndexAggregatedOBReplayServiceV1Server) Subscribe(*index_aggregated_ob_v1.StreamIndexAggregatedOBReplayRequestV1, StreamIndexAggregatedOBReplayServiceV1_SubscribeServer) error {
+	return status.Errorf(codes.Unimplemented, "method Subscribe not implemented")
+}
+func (UnimplementedStreamIndexAggregatedOBReplayServiceV1Server) mustEmbedUnimplementedStreamIndexAggregatedOBReplayServiceV1Server() {
+}
+
+// UnsafeStreamIndexAggregatedOBReplayServiceV1Server may be embedded to opt out of forward compatibility for this service.
+// Use of this interface is not recommended, as added methods to StreamIndexAggregatedOBReplayServiceV1Server will
+// result in compilation errors.
+type UnsafeStreamIndexAggregatedOBReplayServiceV1Server interface {
+	mustEmbedUnimplementedStreamIndexAggregatedOBReplayServiceV1Server()
+}
+
+func RegisterStreamIndexAggregatedOBReplayServiceV1Server(s grpc.ServiceRegistrar, srv StreamIndexAggregatedOBReplayServiceV1Server) {
+	s.RegisterService(&StreamIndexAggregatedOBReplayServiceV1_ServiceDesc, srv)
+}
+
+func _StreamIndexAggregatedOBReplayServiceV1_Subscribe_Handler(srv interface{}, stream grpc.ServerStream) error {
+	m := new(index_aggregated_ob_v1.StreamIndexAggregatedOBReplayRequestV1)
+	if err := stream.RecvMsg(m); err != nil {
+		return err
+	}
+	return srv.(StreamIndexAggregatedOBReplayServiceV1Server).Subscribe(m, &streamIndexAggregatedOBReplayServiceV1SubscribeServer{stream})
+}
+
+type StreamIndexAggregatedOBReplayServiceV1_SubscribeServer interface {
+	Send(*index_aggregated_ob_v1.StreamIndexAggregatedOBResponseV1) error
+	grpc.ServerStream
+}
+
+type streamIndexAggregatedOBReplayServiceV1SubscribeServer struct {
+	grpc.ServerStream
+}
+
+func (x *streamIndexAggregatedOBReplayServiceV1SubscribeServer) Send(m *index_aggregated_ob_v1.StreamIndexAggregatedOBResponseV1) error {
+	return x.ServerStream.SendMsg(m)
+}
+
+// StreamIndexAggregatedOBReplayServiceV1_ServiceDesc is the grpc.ServiceDesc for StreamIndexAggregatedOBReplayServiceV1 service.
+// It's only intended for direct use with grpc.RegisterService,
+// and not to be introspected or modified (even as a copy)
+var StreamIndexAggregatedOBReplayServiceV1_ServiceDesc = grpc.ServiceDesc{
+	ServiceName: "kaikosdk.StreamIndexAggregatedOBReplayServiceV1",
+	HandlerType: (*StreamIndexAggregatedOBReplayServiceV1Server)(nil),
+	Methods:     []grpc.MethodDesc{},
+	Streams: []grpc.StreamDesc{
+		{
+			StreamName:    "Subscribe",
+			Handler:       _StreamIndexAggregatedOBReplayServiceV1_Subscribe_Handler,
+			ServerStreams: true,
+		},
+	},
+	Metadata: "sdk/sdk.proto",
+}
+
+const (
+	StreamIndexOBRateServiceV1_Subscribe_FullMethodName = "/kaikosdk.StreamIndexOBRateServiceV1/Subscribe"
+)
+
+// StreamIndexOBRateServiceV1Client is the client API for StreamIndexOBRateServiceV1 service.
+//
+// For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
+type StreamIndexOBRateServiceV1Client interface {
+	// Subscribe
+	Subscribe(ctx context.Context, in *index_ob_rate_v1.StreamIndexOBRateRequestV1, opts ...grpc.CallOption) (StreamIndexOBRateServiceV1_SubscribeClient, error)
+}
+
+type streamIndexOBRateServiceV1Client struct {
+	cc grpc.ClientConnInterface
+}
+
+func NewStreamIndexOBRateServiceV1Client(cc grpc.ClientConnInterface) StreamIndexOBRateServiceV1Client {
+	return &streamIndexOBRateServiceV1Client{cc}
+}
+
+func (c *streamIndexOBRateServiceV1Client) Subscribe(ctx context.Context, in *index_ob_rate_v1.StreamIndexOBRateRequestV1, opts ...grpc.CallOption) (StreamIndexOBRateServiceV1_SubscribeClient, error) {
+	stream, err := c.cc.NewStream(ctx, &StreamIndexOBRateServiceV1_ServiceDesc.Streams[0], StreamIndexOBRateServiceV1_Subscribe_FullMethodName, opts...)
+	if err != nil {
+		return nil, err
+	}
+	x := &streamIndexOBRateServiceV1SubscribeClient{stream}
+	if err := x.ClientStream.SendMsg(in); err != nil {
+		return nil, err
+	}
+	if err := x.ClientStream.CloseSend(); err != nil {
+		return nil, err
+	}
+	return x, nil
+}
+
+type StreamIndexOBRateServiceV1_SubscribeClient interface {
+	Recv() (*index_ob_rate_v1.StreamIndexOBRateResponseV1, error)
+	grpc.ClientStream
+}
+
+type streamIndexOBRateServiceV1SubscribeClient struct {
+	grpc.ClientStream
+}
+
+func (x *streamIndexOBRateServiceV1SubscribeClient) Recv() (*index_ob_rate_v1.StreamIndexOBRateResponseV1, error) {
+	m := new(index_ob_rate_v1.StreamIndexOBRateResponseV1)
+	if err := x.ClientStream.RecvMsg(m); err != nil {
+		return nil, err
+	}
+	return m, nil
+}
+
+// StreamIndexOBRateServiceV1Server is the server API for StreamIndexOBRateServiceV1 service.
+// All implementations must embed UnimplementedStreamIndexOBRateServiceV1Server
+// for forward compatibility
+type StreamIndexOBRateServiceV1Server interface {
+	// Subscribe
+	Subscribe(*index_ob_rate_v1.StreamIndexOBRateRequestV1, StreamIndexOBRateServiceV1_SubscribeServer) error
+	mustEmbedUnimplementedStreamIndexOBRateServiceV1Server()
+}
+
+// UnimplementedStreamIndexOBRateServiceV1Server must be embedded to have forward compatible implementations.
+type UnimplementedStreamIndexOBRateServiceV1Server struct {
+}
+
+func (UnimplementedStreamIndexOBRateServiceV1Server) Subscribe(*index_ob_rate_v1.StreamIndexOBRateRequestV1, StreamIndexOBRateServiceV1_SubscribeServer) error {
+	return status.Errorf(codes.Unimplemented, "method Subscribe not implemented")
+}
+func (UnimplementedStreamIndexOBRateServiceV1Server) mustEmbedUnimplementedStreamIndexOBRateServiceV1Server() {
+}
+
+// UnsafeStreamIndexOBRateServiceV1Server may be embedded to opt out of forward compatibility for this service.
+// Use of this interface is not recommended, as added methods to StreamIndexOBRateServiceV1Server will
+// result in compilation errors.
+type UnsafeStreamIndexOBRateServiceV1Server interface {
+	mustEmbedUnimplementedStreamIndexOBRateServiceV1Server()
+}
+
+func RegisterStreamIndexOBRateServiceV1Server(s grpc.ServiceRegistrar, srv StreamIndexOBRateServiceV1Server) {
+	s.RegisterService(&StreamIndexOBRateServiceV1_ServiceDesc, srv)
+}
+
+func _StreamIndexOBRateServiceV1_Subscribe_Handler(srv interface{}, stream grpc.ServerStream) error {
+	m := new(index_ob_rate_v1.StreamIndexOBRateRequestV1)
+	if err := stream.RecvMsg(m); err != nil {
+		return err
+	}
+	return srv.(StreamIndexOBRateServiceV1Server).Subscribe(m, &streamIndexOBRateServiceV1SubscribeServer{stream})
+}
+
+type StreamIndexOBRateServiceV1_SubscribeServer interface {
+	Send(*index_ob_rate_v1.StreamIndexOBRateResponseV1) error
+	grpc.ServerStream
+}
+
+type streamIndexOBRateServiceV1SubscribeServer struct {
+	grpc.ServerStream
+}
+
+func (x *streamIndexOBRateServiceV1SubscribeServer) Send(m *index_ob_rate_v1.StreamIndexOBRateResponseV1) error {
+	return x.ServerStream.SendMsg(m)
+}
+
+// StreamIndexOBRateServiceV1_ServiceDesc is the grpc.ServiceDesc for StreamIndexOBRateServiceV1 service.
+// It's only intended for direct use with grpc.RegisterService,
+// and not to be introspected or modified (even as a copy)
+var StreamIndexOBRateServiceV1_ServiceDesc = grpc.ServiceDesc{
+	ServiceName: "kaikosdk.StreamIndexOBRateServiceV1",
+	HandlerType: (*StreamIndexOBRateServiceV1Server)(nil),
+	Methods:     []grpc.MethodDesc{},
+	Streams: []grpc.StreamDesc{
+		{
+			StreamName:    "Subscribe",
+			Handler:       _StreamIndexOBRateServiceV1_Subscribe_Handler,
+			ServerStreams: true,
+		},
+	},
+	Metadata: "sdk/sdk.proto",
+}
+
+const (
+	StreamIndexOBRateReplayServiceV1_Subscribe_FullMethodName = "/kaikosdk.StreamIndexOBRateReplayServiceV1/Subscribe"
+)
+
+// StreamIndexOBRateReplayServiceV1Client is the client API for StreamIndexOBRateReplayServiceV1 service.
+//
+// For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
+type StreamIndexOBRateReplayServiceV1Client interface {
+	// Subscribe
+	Subscribe(ctx context.Context, in *index_ob_rate_v1.StreamIndexOBRateReplayRequestV1, opts ...grpc.CallOption) (StreamIndexOBRateReplayServiceV1_SubscribeClient, error)
+}
+
+type streamIndexOBRateReplayServiceV1Client struct {
+	cc grpc.ClientConnInterface
+}
+
+func NewStreamIndexOBRateReplayServiceV1Client(cc grpc.ClientConnInterface) StreamIndexOBRateReplayServiceV1Client {
+	return &streamIndexOBRateReplayServiceV1Client{cc}
+}
+
+func (c *streamIndexOBRateReplayServiceV1Client) Subscribe(ctx context.Context, in *index_ob_rate_v1.StreamIndexOBRateReplayRequestV1, opts ...grpc.CallOption) (StreamIndexOBRateReplayServiceV1_SubscribeClient, error) {
+	stream, err := c.cc.NewStream(ctx, &StreamIndexOBRateReplayServiceV1_ServiceDesc.Streams[0], StreamIndexOBRateReplayServiceV1_Subscribe_FullMethodName, opts...)
+	if err != nil {
+		return nil, err
+	}
+	x := &streamIndexOBRateReplayServiceV1SubscribeClient{stream}
+	if err := x.ClientStream.SendMsg(in); err != nil {
+		return nil, err
+	}
+	if err := x.ClientStream.CloseSend(); err != nil {
+		return nil, err
+	}
+	return x, nil
+}
+
+type StreamIndexOBRateReplayServiceV1_SubscribeClient interface {
+	Recv() (*index_ob_rate_v1.StreamIndexOBRateResponseV1, error)
+	grpc.ClientStream
+}
+
+type streamIndexOBRateReplayServiceV1SubscribeClient struct {
+	grpc.ClientStream
+}
+
+func (x *streamIndexOBRateReplayServiceV1SubscribeClient) Recv() (*index_ob_rate_v1.StreamIndexOBRateResponseV1, error) {
+	m := new(index_ob_rate_v1.StreamIndexOBRateResponseV1)
+	if err := x.ClientStream.RecvMsg(m); err != nil {
+		return nil, err
+	}
+	return m, nil
+}
+
+// StreamIndexOBRateReplayServiceV1Server is the server API for StreamIndexOBRateReplayServiceV1 service.
+// All implementations must embed UnimplementedStreamIndexOBRateReplayServiceV1Server
+// for forward compatibility
+type StreamIndexOBRateReplayServiceV1Server interface {
+	// Subscribe
+	Subscribe(*index_ob_rate_v1.StreamIndexOBRateReplayRequestV1, StreamIndexOBRateReplayServiceV1_SubscribeServer) error
+	mustEmbedUnimplementedStreamIndexOBRateReplayServiceV1Server()
+}
+
+// UnimplementedStreamIndexOBRateReplayServiceV1Server must be embedded to have forward compatible implementations.
+type UnimplementedStreamIndexOBRateReplayServiceV1Server struct {
+}
+
+func (UnimplementedStreamIndexOBRateReplayServiceV1Server) Subscribe(*index_ob_rate_v1.StreamIndexOBRateReplayRequestV1, StreamIndexOBRateReplayServiceV1_SubscribeServer) error {
+	return status.Errorf(codes.Unimplemented, "method Subscribe not implemented")
+}
+func (UnimplementedStreamIndexOBRateReplayServiceV1Server) mustEmbedUnimplementedStreamIndexOBRateReplayServiceV1Server() {
+}
+
+// UnsafeStreamIndexOBRateReplayServiceV1Server may be embedded to opt out of forward compatibility for this service.
+// Use of this interface is not recommended, as added methods to StreamIndexOBRateReplayServiceV1Server will
+// result in compilation errors.
+type UnsafeStreamIndexOBRateReplayServiceV1Server interface {
+	mustEmbedUnimplementedStreamIndexOBRateReplayServiceV1Server()
+}
+
+func RegisterStreamIndexOBRateReplayServiceV1Server(s grpc.ServiceRegistrar, srv StreamIndexOBRateReplayServiceV1Server) {
+	s.RegisterService(&StreamIndexOBRateReplayServiceV1_ServiceDesc, srv)
+}
+
+func _StreamIndexOBRateReplayServiceV1_Subscribe_Handler(srv interface{}, stream grpc.ServerStream) error {
+	m := new(index_ob_rate_v1.StreamIndexOBRateReplayRequestV1)
+	if err := stream.RecvMsg(m); err != nil {
+		return err
+	}
+	return srv.(StreamIndexOBRateReplayServiceV1Server).Subscribe(m, &streamIndexOBRateReplayServiceV1SubscribeServer{stream})
+}
+
+type StreamIndexOBRateReplayServiceV1_SubscribeServer interface {
+	Send(*index_ob_rate_v1.StreamIndexOBRateResponseV1) error
+	grpc.ServerStream
+}
+
+type streamIndexOBRateReplayServiceV1SubscribeServer struct {
+	grpc.ServerStream
+}
+
+func (x *streamIndexOBRateReplayServiceV1SubscribeServer) Send(m *index_ob_rate_v1.StreamIndexOBRateResponseV1) error {
+	return x.ServerStream.SendMsg(m)
+}
+
+// StreamIndexOBRateReplayServiceV1_ServiceDesc is the grpc.ServiceDesc for StreamIndexOBRateReplayServiceV1 service.
+// It's only intended for direct use with grpc.RegisterService,
+// and not to be introspected or modified (even as a copy)
+var StreamIndexOBRateReplayServiceV1_ServiceDesc = grpc.ServiceDesc{
+	ServiceName: "kaikosdk.StreamIndexOBRateReplayServiceV1",
+	HandlerType: (*StreamIndexOBRateReplayServiceV1Server)(nil),
+	Methods:     []grpc.MethodDesc{},
+	Streams: []grpc.StreamDesc{
+		{
+			StreamName:    "Subscribe",
+			Handler:       _StreamIndexOBRateReplayServiceV1_Subscribe_Handler,
 			ServerStreams: true,
 		},
 	},

@@ -21,8 +21,10 @@ import (
 	derivatives_instrument_metrics_v1 "github.com/kaikodata/kaiko-go-sdk/stream/derivatives_instrument_metrics_v1"
 	evm_oracle_v1 "github.com/kaikodata/kaiko-go-sdk/stream/evm_oracle_v1"
 	exotic_indices_v1 "github.com/kaikodata/kaiko-go-sdk/stream/exotic_indices_v1"
+	index_aggregated_ob_v1 "github.com/kaikodata/kaiko-go-sdk/stream/index_aggregated_ob_v1"
 	index_forex_rate_v1 "github.com/kaikodata/kaiko-go-sdk/stream/index_forex_rate_v1"
 	index_multi_assets_v1 "github.com/kaikodata/kaiko-go-sdk/stream/index_multi_assets_v1"
+	index_ob_rate_v1 "github.com/kaikodata/kaiko-go-sdk/stream/index_ob_rate_v1"
 	index_v1 "github.com/kaikodata/kaiko-go-sdk/stream/index_v1"
 	iv_svi_parameters_v1 "github.com/kaikodata/kaiko-go-sdk/stream/iv_svi_parameters_v1"
 	market_update_v1 "github.com/kaikodata/kaiko-go-sdk/stream/market_update_v1"
@@ -46,7 +48,7 @@ var File_sdk_sdk_proto protoreflect.FileDescriptor
 
 const file_sdk_sdk_proto_rawDesc = "" +
 	"\n" +
-	"\rsdk/sdk.proto\x12\bkaikosdk\x1a,sdk/stream/aggregated_price_v1/request.proto\x1a-sdk/stream/aggregated_price_v1/response.proto\x1a,sdk/stream/aggregated_quote_v2/request.proto\x1a-sdk/stream/aggregated_quote_v2/response.proto\x1a;sdk/stream/aggregates_direct_exchange_rate_v2/request.proto\x1a<sdk/stream/aggregates_direct_exchange_rate_v2/response.proto\x1a,sdk/stream/aggregates_ohlcv_v1/request.proto\x1a-sdk/stream/aggregates_ohlcv_v1/response.proto\x1a9sdk/stream/aggregates_spot_exchange_rate_v2/request.proto\x1a:sdk/stream/aggregates_spot_exchange_rate_v2/response.proto\x1a+sdk/stream/aggregates_vwap_v1/request.proto\x1a,sdk/stream/aggregates_vwap_v1/response.proto\x1a:sdk/stream/derivatives_instrument_metrics_v1/request.proto\x1a;sdk/stream/derivatives_instrument_metrics_v1/response.proto\x1a*sdk/stream/exotic_indices_v1/request.proto\x1a+sdk/stream/exotic_indices_v1/response.proto\x1a,sdk/stream/index_forex_rate_v1/request.proto\x1a-sdk/stream/index_forex_rate_v1/response.proto\x1a.sdk/stream/index_multi_assets_v1/request.proto\x1a/sdk/stream/index_multi_assets_v1/response.proto\x1a!sdk/stream/index_v1/request.proto\x1a\"sdk/stream/index_v1/response.proto\x1a-sdk/stream/iv_svi_parameters_v1/request.proto\x1a.sdk/stream/iv_svi_parameters_v1/response.proto\x1a)sdk/stream/market_update_v1/request.proto\x1a*sdk/stream/market_update_v1/response.proto\x1a'sdk/stream/orderbookl2_v1/request.proto\x1a(sdk/stream/orderbookl2_v1/response.proto\x1a\"sdk/stream/trades_v1/request.proto\x1a#sdk/stream/trades_v1/response.proto\x1a2sdk/stream/aggregated_state_price_v1/request.proto\x1a3sdk/stream/aggregated_state_price_v1/response.proto\x1a5sdk/stream/constant_duration_indices_v1/request.proto\x1a6sdk/stream/constant_duration_indices_v1/response.proto\x1a-sdk/stream/composite_indices_v1/request.proto\x1a.sdk/stream/composite_indices_v1/response.proto\x1a)sdk/stream/staking_rates_v1/request.proto\x1a*sdk/stream/staking_rates_v1/response.proto\x1a)sdk/stream/canton_oracle_v1/request.proto\x1a*sdk/stream/canton_oracle_v1/response.proto\x1a)sdk/stream/canton_oracle_v2/request.proto\x1a*sdk/stream/canton_oracle_v2/response.proto\x1a&sdk/stream/evm_oracle_v1/request.proto\x1a'sdk/stream/evm_oracle_v1/response.proto2\x86\x01\n" +
+	"\rsdk/sdk.proto\x12\bkaikosdk\x1a,sdk/stream/aggregated_price_v1/request.proto\x1a-sdk/stream/aggregated_price_v1/response.proto\x1a,sdk/stream/aggregated_quote_v2/request.proto\x1a-sdk/stream/aggregated_quote_v2/response.proto\x1a;sdk/stream/aggregates_direct_exchange_rate_v2/request.proto\x1a<sdk/stream/aggregates_direct_exchange_rate_v2/response.proto\x1a,sdk/stream/aggregates_ohlcv_v1/request.proto\x1a-sdk/stream/aggregates_ohlcv_v1/response.proto\x1a9sdk/stream/aggregates_spot_exchange_rate_v2/request.proto\x1a:sdk/stream/aggregates_spot_exchange_rate_v2/response.proto\x1a+sdk/stream/aggregates_vwap_v1/request.proto\x1a,sdk/stream/aggregates_vwap_v1/response.proto\x1a:sdk/stream/derivatives_instrument_metrics_v1/request.proto\x1a;sdk/stream/derivatives_instrument_metrics_v1/response.proto\x1a*sdk/stream/exotic_indices_v1/request.proto\x1a+sdk/stream/exotic_indices_v1/response.proto\x1a/sdk/stream/index_aggregated_ob_v1/request.proto\x1a0sdk/stream/index_aggregated_ob_v1/response.proto\x1a,sdk/stream/index_forex_rate_v1/request.proto\x1a-sdk/stream/index_forex_rate_v1/response.proto\x1a.sdk/stream/index_multi_assets_v1/request.proto\x1a/sdk/stream/index_multi_assets_v1/response.proto\x1a)sdk/stream/index_ob_rate_v1/request.proto\x1a*sdk/stream/index_ob_rate_v1/response.proto\x1a!sdk/stream/index_v1/request.proto\x1a\"sdk/stream/index_v1/response.proto\x1a-sdk/stream/iv_svi_parameters_v1/request.proto\x1a.sdk/stream/iv_svi_parameters_v1/response.proto\x1a)sdk/stream/market_update_v1/request.proto\x1a*sdk/stream/market_update_v1/response.proto\x1a'sdk/stream/orderbookl2_v1/request.proto\x1a(sdk/stream/orderbookl2_v1/response.proto\x1a\"sdk/stream/trades_v1/request.proto\x1a#sdk/stream/trades_v1/response.proto\x1a2sdk/stream/aggregated_state_price_v1/request.proto\x1a3sdk/stream/aggregated_state_price_v1/response.proto\x1a5sdk/stream/constant_duration_indices_v1/request.proto\x1a6sdk/stream/constant_duration_indices_v1/response.proto\x1a-sdk/stream/composite_indices_v1/request.proto\x1a.sdk/stream/composite_indices_v1/response.proto\x1a)sdk/stream/staking_rates_v1/request.proto\x1a*sdk/stream/staking_rates_v1/response.proto\x1a)sdk/stream/canton_oracle_v1/request.proto\x1a*sdk/stream/canton_oracle_v1/response.proto\x1a)sdk/stream/canton_oracle_v2/request.proto\x1a*sdk/stream/canton_oracle_v2/response.proto\x1a&sdk/stream/evm_oracle_v1/request.proto\x1a'sdk/stream/evm_oracle_v1/response.proto2\x86\x01\n" +
 	"\x1eStreamAggregatedQuoteServiceV2\x12d\n" +
 	"\tSubscribe\x12(.kaikosdk.StreamAggregatedQuoteRequestV2\x1a).kaikosdk.StreamAggregatedQuoteResponseV2\"\x000\x012\x89\x01\n" +
 	"\x1eStreamAggregatedPriceServiceV1\x12g\n" +
@@ -92,7 +94,15 @@ const file_sdk_sdk_proto_rawDesc = "" +
 	"\x1bStreamCantonOracleServiceV2\x12l\n" +
 	"\tSubscribe\x12,.kaikosdk.StreamCantonOracleServiceRequestV2\x1a-.kaikosdk.StreamCantonOracleServiceResponseV2\"\x000\x012\x82\x01\n" +
 	"\x18StreamEvmOracleServiceV1\x12f\n" +
-	"\tSubscribe\x12).kaikosdk.StreamEvmOracleServiceRequestV1\x1a*.kaikosdk.StreamEvmOracleServiceResponseV1\"\x000\x01BR\n" +
+	"\tSubscribe\x12).kaikosdk.StreamEvmOracleServiceRequestV1\x1a*.kaikosdk.StreamEvmOracleServiceResponseV1\"\x000\x012\x8c\x01\n" +
+	" StreamIndexAggregatedOBServiceV1\x12h\n" +
+	"\tSubscribe\x12*.kaikosdk.StreamIndexAggregatedOBRequestV1\x1a+.kaikosdk.StreamIndexAggregatedOBResponseV1\"\x000\x012\x98\x01\n" +
+	"&StreamIndexAggregatedOBReplayServiceV1\x12n\n" +
+	"\tSubscribe\x120.kaikosdk.StreamIndexAggregatedOBReplayRequestV1\x1a+.kaikosdk.StreamIndexAggregatedOBResponseV1\"\x000\x012z\n" +
+	"\x1aStreamIndexOBRateServiceV1\x12\\\n" +
+	"\tSubscribe\x12$.kaikosdk.StreamIndexOBRateRequestV1\x1a%.kaikosdk.StreamIndexOBRateResponseV1\"\x000\x012\x86\x01\n" +
+	" StreamIndexOBRateReplayServiceV1\x12b\n" +
+	"\tSubscribe\x12*.kaikosdk.StreamIndexOBRateReplayRequestV1\x1a%.kaikosdk.StreamIndexOBRateResponseV1\"\x000\x01BR\n" +
 	"\rcom.kaiko.sdkB\bSdkProtoP\x01Z*github.com/kaikodata/kaiko-go-sdk;kaikosdk\xaa\x02\bKaikoSdkb\x06proto3"
 
 var file_sdk_sdk_proto_goTypes = []any{
@@ -119,28 +129,34 @@ var file_sdk_sdk_proto_goTypes = []any{
 	(*canton_oracle_v1.StreamCantonOracleServiceRequestV1)(nil),                               // 20: kaikosdk.StreamCantonOracleServiceRequestV1
 	(*canton_oracle_v2.StreamCantonOracleServiceRequestV2)(nil),                               // 21: kaikosdk.StreamCantonOracleServiceRequestV2
 	(*evm_oracle_v1.StreamEvmOracleServiceRequestV1)(nil),                                     // 22: kaikosdk.StreamEvmOracleServiceRequestV1
-	(*aggregated_quote_v2.StreamAggregatedQuoteResponseV2)(nil),                               // 23: kaikosdk.StreamAggregatedQuoteResponseV2
-	(*aggregated_price_v1.StreamAggregatedPriceResponseV1)(nil),                               // 24: kaikosdk.StreamAggregatedPriceResponseV1
-	(*aggregates_ohlcv_v1.StreamAggregatesOHLCVResponseV1)(nil),                               // 25: kaikosdk.StreamAggregatesOHLCVResponseV1
-	(*trades_v1.StreamTradesResponseV1)(nil),                                                  // 26: kaikosdk.StreamTradesResponseV1
-	(*aggregates_vwap_v1.StreamAggregatesVWAPResponseV1)(nil),                                 // 27: kaikosdk.StreamAggregatesVWAPResponseV1
-	(*index_v1.StreamIndexServiceResponseV1)(nil),                                             // 28: kaikosdk.StreamIndexServiceResponseV1
-	(*index_multi_assets_v1.StreamIndexMultiAssetsServiceResponseV1)(nil),                     // 29: kaikosdk.StreamIndexMultiAssetsServiceResponseV1
-	(*market_update_v1.StreamMarketUpdateResponseV1)(nil),                                     // 30: kaikosdk.StreamMarketUpdateResponseV1
-	(*aggregates_spot_exchange_rate_v2.StreamAggregatesSpotExchangeRateV2ResponseV1)(nil),     // 31: kaikosdk.StreamAggregatesSpotExchangeRateV2ResponseV1
-	(*aggregates_direct_exchange_rate_v2.StreamAggregatesDirectExchangeRateV2ResponseV1)(nil), // 32: kaikosdk.StreamAggregatesDirectExchangeRateV2ResponseV1
-	(*index_forex_rate_v1.StreamIndexForexRateServiceResponseV1)(nil),                         // 33: kaikosdk.StreamIndexForexRateServiceResponseV1
-	(*derivatives_instrument_metrics_v1.StreamDerivativesInstrumentMetricsResponseV1)(nil),    // 34: kaikosdk.StreamDerivativesInstrumentMetricsResponseV1
-	(*iv_svi_parameters_v1.StreamIvSviParametersResponseV1)(nil),                              // 35: kaikosdk.StreamIvSviParametersResponseV1
-	(*exotic_indices_v1.StreamExoticIndicesServiceResponseV1)(nil),                            // 36: kaikosdk.StreamExoticIndicesServiceResponseV1
-	(*orderbookl2_v1.StreamOrderBookL2ResponseV1)(nil),                                        // 37: kaikosdk.StreamOrderBookL2ResponseV1
-	(*aggregated_state_price_v1.StreamAggregatedStatePriceResponseV1)(nil),                    // 38: kaikosdk.StreamAggregatedStatePriceResponseV1
-	(*constant_duration_indices_v1.StreamConstantDurationIndicesServiceResponseV1)(nil),       // 39: kaikosdk.StreamConstantDurationIndicesServiceResponseV1
-	(*composite_indices_v1.StreamCompositeIndicesServiceResponseV1)(nil),                      // 40: kaikosdk.StreamCompositeIndicesServiceResponseV1
-	(*staking_rates_v1.StreamStakingRatesServiceResponseV1)(nil),                              // 41: kaikosdk.StreamStakingRatesServiceResponseV1
-	(*canton_oracle_v1.StreamCantonOracleServiceResponseV1)(nil),                              // 42: kaikosdk.StreamCantonOracleServiceResponseV1
-	(*canton_oracle_v2.StreamCantonOracleServiceResponseV2)(nil),                              // 43: kaikosdk.StreamCantonOracleServiceResponseV2
-	(*evm_oracle_v1.StreamEvmOracleServiceResponseV1)(nil),                                    // 44: kaikosdk.StreamEvmOracleServiceResponseV1
+	(*index_aggregated_ob_v1.StreamIndexAggregatedOBRequestV1)(nil),                           // 23: kaikosdk.StreamIndexAggregatedOBRequestV1
+	(*index_aggregated_ob_v1.StreamIndexAggregatedOBReplayRequestV1)(nil),                     // 24: kaikosdk.StreamIndexAggregatedOBReplayRequestV1
+	(*index_ob_rate_v1.StreamIndexOBRateRequestV1)(nil),                                       // 25: kaikosdk.StreamIndexOBRateRequestV1
+	(*index_ob_rate_v1.StreamIndexOBRateReplayRequestV1)(nil),                                 // 26: kaikosdk.StreamIndexOBRateReplayRequestV1
+	(*aggregated_quote_v2.StreamAggregatedQuoteResponseV2)(nil),                               // 27: kaikosdk.StreamAggregatedQuoteResponseV2
+	(*aggregated_price_v1.StreamAggregatedPriceResponseV1)(nil),                               // 28: kaikosdk.StreamAggregatedPriceResponseV1
+	(*aggregates_ohlcv_v1.StreamAggregatesOHLCVResponseV1)(nil),                               // 29: kaikosdk.StreamAggregatesOHLCVResponseV1
+	(*trades_v1.StreamTradesResponseV1)(nil),                                                  // 30: kaikosdk.StreamTradesResponseV1
+	(*aggregates_vwap_v1.StreamAggregatesVWAPResponseV1)(nil),                                 // 31: kaikosdk.StreamAggregatesVWAPResponseV1
+	(*index_v1.StreamIndexServiceResponseV1)(nil),                                             // 32: kaikosdk.StreamIndexServiceResponseV1
+	(*index_multi_assets_v1.StreamIndexMultiAssetsServiceResponseV1)(nil),                     // 33: kaikosdk.StreamIndexMultiAssetsServiceResponseV1
+	(*market_update_v1.StreamMarketUpdateResponseV1)(nil),                                     // 34: kaikosdk.StreamMarketUpdateResponseV1
+	(*aggregates_spot_exchange_rate_v2.StreamAggregatesSpotExchangeRateV2ResponseV1)(nil),     // 35: kaikosdk.StreamAggregatesSpotExchangeRateV2ResponseV1
+	(*aggregates_direct_exchange_rate_v2.StreamAggregatesDirectExchangeRateV2ResponseV1)(nil), // 36: kaikosdk.StreamAggregatesDirectExchangeRateV2ResponseV1
+	(*index_forex_rate_v1.StreamIndexForexRateServiceResponseV1)(nil),                         // 37: kaikosdk.StreamIndexForexRateServiceResponseV1
+	(*derivatives_instrument_metrics_v1.StreamDerivativesInstrumentMetricsResponseV1)(nil),    // 38: kaikosdk.StreamDerivativesInstrumentMetricsResponseV1
+	(*iv_svi_parameters_v1.StreamIvSviParametersResponseV1)(nil),                              // 39: kaikosdk.StreamIvSviParametersResponseV1
+	(*exotic_indices_v1.StreamExoticIndicesServiceResponseV1)(nil),                            // 40: kaikosdk.StreamExoticIndicesServiceResponseV1
+	(*orderbookl2_v1.StreamOrderBookL2ResponseV1)(nil),                                        // 41: kaikosdk.StreamOrderBookL2ResponseV1
+	(*aggregated_state_price_v1.StreamAggregatedStatePriceResponseV1)(nil),                    // 42: kaikosdk.StreamAggregatedStatePriceResponseV1
+	(*constant_duration_indices_v1.StreamConstantDurationIndicesServiceResponseV1)(nil),       // 43: kaikosdk.StreamConstantDurationIndicesServiceResponseV1
+	(*composite_indices_v1.StreamCompositeIndicesServiceResponseV1)(nil),                      // 44: kaikosdk.StreamCompositeIndicesServiceResponseV1
+	(*staking_rates_v1.StreamStakingRatesServiceResponseV1)(nil),                              // 45: kaikosdk.StreamStakingRatesServiceResponseV1
+	(*canton_oracle_v1.StreamCantonOracleServiceResponseV1)(nil),                              // 46: kaikosdk.StreamCantonOracleServiceResponseV1
+	(*canton_oracle_v2.StreamCantonOracleServiceResponseV2)(nil),                              // 47: kaikosdk.StreamCantonOracleServiceResponseV2
+	(*evm_oracle_v1.StreamEvmOracleServiceResponseV1)(nil),                                    // 48: kaikosdk.StreamEvmOracleServiceResponseV1
+	(*index_aggregated_ob_v1.StreamIndexAggregatedOBResponseV1)(nil),                          // 49: kaikosdk.StreamIndexAggregatedOBResponseV1
+	(*index_ob_rate_v1.StreamIndexOBRateResponseV1)(nil),                                      // 50: kaikosdk.StreamIndexOBRateResponseV1
 }
 var file_sdk_sdk_proto_depIdxs = []int32{
 	0,  // 0: kaikosdk.StreamAggregatedQuoteServiceV2.Subscribe:input_type -> kaikosdk.StreamAggregatedQuoteRequestV2
@@ -166,31 +182,39 @@ var file_sdk_sdk_proto_depIdxs = []int32{
 	20, // 20: kaikosdk.StreamCantonOracleServiceV1.Subscribe:input_type -> kaikosdk.StreamCantonOracleServiceRequestV1
 	21, // 21: kaikosdk.StreamCantonOracleServiceV2.Subscribe:input_type -> kaikosdk.StreamCantonOracleServiceRequestV2
 	22, // 22: kaikosdk.StreamEvmOracleServiceV1.Subscribe:input_type -> kaikosdk.StreamEvmOracleServiceRequestV1
-	23, // 23: kaikosdk.StreamAggregatedQuoteServiceV2.Subscribe:output_type -> kaikosdk.StreamAggregatedQuoteResponseV2
-	24, // 24: kaikosdk.StreamAggregatedPriceServiceV1.Subscribe:output_type -> kaikosdk.StreamAggregatedPriceResponseV1
-	25, // 25: kaikosdk.StreamAggregatesOHLCVServiceV1.Subscribe:output_type -> kaikosdk.StreamAggregatesOHLCVResponseV1
-	26, // 26: kaikosdk.StreamTradesServiceV1.Subscribe:output_type -> kaikosdk.StreamTradesResponseV1
-	27, // 27: kaikosdk.StreamAggregatesVWAPServiceV1.Subscribe:output_type -> kaikosdk.StreamAggregatesVWAPResponseV1
-	28, // 28: kaikosdk.StreamIndexServiceV1.Subscribe:output_type -> kaikosdk.StreamIndexServiceResponseV1
-	29, // 29: kaikosdk.StreamIndexMultiAssetsServiceV1.Subscribe:output_type -> kaikosdk.StreamIndexMultiAssetsServiceResponseV1
-	30, // 30: kaikosdk.StreamMarketUpdateServiceV1.Subscribe:output_type -> kaikosdk.StreamMarketUpdateResponseV1
-	31, // 31: kaikosdk.StreamAggregatesSpotExchangeRateV2ServiceV1.Subscribe:output_type -> kaikosdk.StreamAggregatesSpotExchangeRateV2ResponseV1
-	32, // 32: kaikosdk.StreamAggregatesSpotDirectExchangeRateV2ServiceV1.Subscribe:output_type -> kaikosdk.StreamAggregatesDirectExchangeRateV2ResponseV1
-	33, // 33: kaikosdk.StreamIndexForexRateServiceV1.Subscribe:output_type -> kaikosdk.StreamIndexForexRateServiceResponseV1
-	34, // 34: kaikosdk.StreamDerivativesInstrumentMetricsServiceV1.Subscribe:output_type -> kaikosdk.StreamDerivativesInstrumentMetricsResponseV1
-	35, // 35: kaikosdk.StreamIvSviParametersServiceV1.Subscribe:output_type -> kaikosdk.StreamIvSviParametersResponseV1
-	36, // 36: kaikosdk.StreamExoticIndicesServiceV1.Subscribe:output_type -> kaikosdk.StreamExoticIndicesServiceResponseV1
-	37, // 37: kaikosdk.StreamOrderbookL2ServiceV1.Subscribe:output_type -> kaikosdk.StreamOrderBookL2ResponseV1
-	38, // 38: kaikosdk.StreamAggregatedStatePriceServiceV1.Subscribe:output_type -> kaikosdk.StreamAggregatedStatePriceResponseV1
-	37, // 39: kaikosdk.StreamOrderbookL2ReplayServiceV1.Subscribe:output_type -> kaikosdk.StreamOrderBookL2ResponseV1
-	39, // 40: kaikosdk.StreamConstantDurationIndicesServiceV1.Subscribe:output_type -> kaikosdk.StreamConstantDurationIndicesServiceResponseV1
-	40, // 41: kaikosdk.StreamCompositeIndicesServiceV1.Subscribe:output_type -> kaikosdk.StreamCompositeIndicesServiceResponseV1
-	41, // 42: kaikosdk.StreamStakingRatesServiceV1.Subscribe:output_type -> kaikosdk.StreamStakingRatesServiceResponseV1
-	42, // 43: kaikosdk.StreamCantonOracleServiceV1.Subscribe:output_type -> kaikosdk.StreamCantonOracleServiceResponseV1
-	43, // 44: kaikosdk.StreamCantonOracleServiceV2.Subscribe:output_type -> kaikosdk.StreamCantonOracleServiceResponseV2
-	44, // 45: kaikosdk.StreamEvmOracleServiceV1.Subscribe:output_type -> kaikosdk.StreamEvmOracleServiceResponseV1
-	23, // [23:46] is the sub-list for method output_type
-	0,  // [0:23] is the sub-list for method input_type
+	23, // 23: kaikosdk.StreamIndexAggregatedOBServiceV1.Subscribe:input_type -> kaikosdk.StreamIndexAggregatedOBRequestV1
+	24, // 24: kaikosdk.StreamIndexAggregatedOBReplayServiceV1.Subscribe:input_type -> kaikosdk.StreamIndexAggregatedOBReplayRequestV1
+	25, // 25: kaikosdk.StreamIndexOBRateServiceV1.Subscribe:input_type -> kaikosdk.StreamIndexOBRateRequestV1
+	26, // 26: kaikosdk.StreamIndexOBRateReplayServiceV1.Subscribe:input_type -> kaikosdk.StreamIndexOBRateReplayRequestV1
+	27, // 27: kaikosdk.StreamAggregatedQuoteServiceV2.Subscribe:output_type -> kaikosdk.StreamAggregatedQuoteResponseV2
+	28, // 28: kaikosdk.StreamAggregatedPriceServiceV1.Subscribe:output_type -> kaikosdk.StreamAggregatedPriceResponseV1
+	29, // 29: kaikosdk.StreamAggregatesOHLCVServiceV1.Subscribe:output_type -> kaikosdk.StreamAggregatesOHLCVResponseV1
+	30, // 30: kaikosdk.StreamTradesServiceV1.Subscribe:output_type -> kaikosdk.StreamTradesResponseV1
+	31, // 31: kaikosdk.StreamAggregatesVWAPServiceV1.Subscribe:output_type -> kaikosdk.StreamAggregatesVWAPResponseV1
+	32, // 32: kaikosdk.StreamIndexServiceV1.Subscribe:output_type -> kaikosdk.StreamIndexServiceResponseV1
+	33, // 33: kaikosdk.StreamIndexMultiAssetsServiceV1.Subscribe:output_type -> kaikosdk.StreamIndexMultiAssetsServiceResponseV1
+	34, // 34: kaikosdk.StreamMarketUpdateServiceV1.Subscribe:output_type -> kaikosdk.StreamMarketUpdateResponseV1
+	35, // 35: kaikosdk.StreamAggregatesSpotExchangeRateV2ServiceV1.Subscribe:output_type -> kaikosdk.StreamAggregatesSpotExchangeRateV2ResponseV1
+	36, // 36: kaikosdk.StreamAggregatesSpotDirectExchangeRateV2ServiceV1.Subscribe:output_type -> kaikosdk.StreamAggregatesDirectExchangeRateV2ResponseV1
+	37, // 37: kaikosdk.StreamIndexForexRateServiceV1.Subscribe:output_type -> kaikosdk.StreamIndexForexRateServiceResponseV1
+	38, // 38: kaikosdk.StreamDerivativesInstrumentMetricsServiceV1.Subscribe:output_type -> kaikosdk.StreamDerivativesInstrumentMetricsResponseV1
+	39, // 39: kaikosdk.StreamIvSviParametersServiceV1.Subscribe:output_type -> kaikosdk.StreamIvSviParametersResponseV1
+	40, // 40: kaikosdk.StreamExoticIndicesServiceV1.Subscribe:output_type -> kaikosdk.StreamExoticIndicesServiceResponseV1
+	41, // 41: kaikosdk.StreamOrderbookL2ServiceV1.Subscribe:output_type -> kaikosdk.StreamOrderBookL2ResponseV1
+	42, // 42: kaikosdk.StreamAggregatedStatePriceServiceV1.Subscribe:output_type -> kaikosdk.StreamAggregatedStatePriceResponseV1
+	41, // 43: kaikosdk.StreamOrderbookL2ReplayServiceV1.Subscribe:output_type -> kaikosdk.StreamOrderBookL2ResponseV1
+	43, // 44: kaikosdk.StreamConstantDurationIndicesServiceV1.Subscribe:output_type -> kaikosdk.StreamConstantDurationIndicesServiceResponseV1
+	44, // 45: kaikosdk.StreamCompositeIndicesServiceV1.Subscribe:output_type -> kaikosdk.StreamCompositeIndicesServiceResponseV1
+	45, // 46: kaikosdk.StreamStakingRatesServiceV1.Subscribe:output_type -> kaikosdk.StreamStakingRatesServiceResponseV1
+	46, // 47: kaikosdk.StreamCantonOracleServiceV1.Subscribe:output_type -> kaikosdk.StreamCantonOracleServiceResponseV1
+	47, // 48: kaikosdk.StreamCantonOracleServiceV2.Subscribe:output_type -> kaikosdk.StreamCantonOracleServiceResponseV2
+	48, // 49: kaikosdk.StreamEvmOracleServiceV1.Subscribe:output_type -> kaikosdk.StreamEvmOracleServiceResponseV1
+	49, // 50: kaikosdk.StreamIndexAggregatedOBServiceV1.Subscribe:output_type -> kaikosdk.StreamIndexAggregatedOBResponseV1
+	49, // 51: kaikosdk.StreamIndexAggregatedOBReplayServiceV1.Subscribe:output_type -> kaikosdk.StreamIndexAggregatedOBResponseV1
+	50, // 52: kaikosdk.StreamIndexOBRateServiceV1.Subscribe:output_type -> kaikosdk.StreamIndexOBRateResponseV1
+	50, // 53: kaikosdk.StreamIndexOBRateReplayServiceV1.Subscribe:output_type -> kaikosdk.StreamIndexOBRateResponseV1
+	27, // [27:54] is the sub-list for method output_type
+	0,  // [0:27] is the sub-list for method input_type
 	0,  // [0:0] is the sub-list for extension type_name
 	0,  // [0:0] is the sub-list for extension extendee
 	0,  // [0:0] is the sub-list for field type_name
@@ -209,7 +233,7 @@ func file_sdk_sdk_proto_init() {
 			NumEnums:      0,
 			NumMessages:   0,
 			NumExtensions: 0,
-			NumServices:   23,
+			NumServices:   27,
 		},
 		GoTypes:           file_sdk_sdk_proto_goTypes,
 		DependencyIndexes: file_sdk_sdk_proto_depIdxs,
