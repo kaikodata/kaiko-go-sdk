@@ -40,7 +40,10 @@ type StreamDerivativesInstrumentMetricsResponseV1 struct {
 	// Timestamp of collection (event entered Kaiko's infrastructure), before nomalization.
 	TsCollection *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=ts_collection,json=tsCollection,proto3" json:"ts_collection,omitempty"`
 	// Event generation timestamp (event created by Kaiko), after normalization.
-	TsEvent       *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=ts_event,json=tsEvent,proto3" json:"ts_event,omitempty"`
+	TsEvent *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=ts_event,json=tsEvent,proto3" json:"ts_event,omitempty"`
+	// Time the exchange gives for this value, when it gives one. Unset when the exchange publishes no time
+	// for this metric: it is never filled with the collection time.
+	TsExchange    *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=ts_exchange,json=tsExchange,proto3" json:"ts_exchange,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -124,11 +127,18 @@ func (x *StreamDerivativesInstrumentMetricsResponseV1) GetTsEvent() *timestamppb
 	return nil
 }
 
+func (x *StreamDerivativesInstrumentMetricsResponseV1) GetTsExchange() *timestamppb.Timestamp {
+	if x != nil {
+		return x.TsExchange
+	}
+	return nil
+}
+
 var File_sdk_stream_derivatives_instrument_metrics_v1_response_proto protoreflect.FileDescriptor
 
 const file_sdk_stream_derivatives_instrument_metrics_v1_response_proto_rawDesc = "" +
 	"\n" +
-	";sdk/stream/derivatives_instrument_metrics_v1/response.proto\x12\bkaikosdk\x1a\x1fgoogle/protobuf/timestamp.proto\x1aAsdk/stream/derivatives_instrument_metrics_v1/commodity_kind.proto\"\xf8\x02\n" +
+	";sdk/stream/derivatives_instrument_metrics_v1/response.proto\x12\bkaikosdk\x1a\x1fgoogle/protobuf/timestamp.proto\x1aAsdk/stream/derivatives_instrument_metrics_v1/commodity_kind.proto\"\xb5\x03\n" +
 	",StreamDerivativesInstrumentMetricsResponseV1\x12\x14\n" +
 	"\x05value\x18\x01 \x01(\tR\x05value\x12#\n" +
 	"\rlegacy_symbol\x18\x02 \x01(\tR\flegacySymbol\x12\x1a\n" +
@@ -136,7 +146,9 @@ const file_sdk_stream_derivatives_instrument_metrics_v1_response_proto_rawDesc =
 	"\tcommodity\x18\x04 \x01(\tR\tcommodity\x12[\n" +
 	"\x0ecommodity_kind\x18\x05 \x01(\x0e24.kaikosdk.StreamDerivativesInstrumentCommodityKindV1R\rcommodityKind\x12?\n" +
 	"\rts_collection\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\ftsCollection\x125\n" +
-	"\bts_event\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\atsEventB\xd9\x01\n" +
+	"\bts_event\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\atsEvent\x12;\n" +
+	"\vts_exchange\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"tsExchangeB\xd9\x01\n" +
 	"6com.kaiko.sdk.stream.derivatives_instrument_metrics_v1P\x01Zlgithub.com/kaikodata/kaiko-go-sdk/stream/derivatives_instrument_metrics_v1;derivatives_instrument_metrics_v1\xaa\x02.KaikoSdk.Stream.DerivativesInstrumentMetricsV1b\x06proto3"
 
 var (
@@ -161,11 +173,12 @@ var file_sdk_stream_derivatives_instrument_metrics_v1_response_proto_depIdxs = [
 	1, // 0: kaikosdk.StreamDerivativesInstrumentMetricsResponseV1.commodity_kind:type_name -> kaikosdk.StreamDerivativesInstrumentCommodityKindV1
 	2, // 1: kaikosdk.StreamDerivativesInstrumentMetricsResponseV1.ts_collection:type_name -> google.protobuf.Timestamp
 	2, // 2: kaikosdk.StreamDerivativesInstrumentMetricsResponseV1.ts_event:type_name -> google.protobuf.Timestamp
-	3, // [3:3] is the sub-list for method output_type
-	3, // [3:3] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	2, // 3: kaikosdk.StreamDerivativesInstrumentMetricsResponseV1.ts_exchange:type_name -> google.protobuf.Timestamp
+	4, // [4:4] is the sub-list for method output_type
+	4, // [4:4] is the sub-list for method input_type
+	4, // [4:4] is the sub-list for extension type_name
+	4, // [4:4] is the sub-list for extension extendee
+	0, // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_sdk_stream_derivatives_instrument_metrics_v1_response_proto_init() }
