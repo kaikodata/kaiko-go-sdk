@@ -24,9 +24,9 @@ const (
 
 // IndexOBRateGridPoint is one volume point of the calculation behind a rate.
 //
-// The whole grid is published, not only the resulting price, so that a client
-// can reproduce the arithmetic rather than trust it. That is the difference
-// between a number and a benchmark.
+// The whole grid is published on request (detail), not only the resulting
+// price, so that a client can reproduce the arithmetic rather than trust it.
+// That is the difference between a number and a benchmark.
 type IndexOBRateGridPoint struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Cumulative size this point prices: s, 2s, ..., utilized_depth.
@@ -105,63 +105,187 @@ func (x *IndexOBRateGridPoint) GetWeightedPrice() float64 {
 	return 0
 }
 
+// IndexOBRateParameters are the parameters the calculation of a rate used.
+//
+// Published so that a value is reproducible: with these and the grid, a client
+// can recompute the published price.
+type IndexOBRateParameters struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Utilized depth: the deepest size on the grid whose mid-spread is still
+	// within the configured tolerance of the mid. Everything beyond it is
+	// discarded as too far from the market to price against.
+	UtilizedDepth float64 `protobuf:"fixed64,1,opt,name=utilized_depth,json=utilizedDepth,proto3" json:"utilized_depth,omitempty"`
+	// Exponential decay parameter, 1/(lambda_factor * utilized_depth). It is
+	// derived from the utilized depth rather than fixed, so the weighting
+	// adapts to how deep the usable book actually is.
+	Lambda float64 `protobuf:"fixed64,2,opt,name=lambda,proto3" json:"lambda,omitempty"`
+	// Normalisation factor: the sum of the unnormalised weights, published so a
+	// client can check the weights add to one.
+	Nf float64 `protobuf:"fixed64,3,opt,name=nf,proto3" json:"nf,omitempty"`
+	// Volume-grid granularity the calculation used. Published because the grid
+	// sets both the resolution of the sum and where it stops, so a value is not
+	// reproducible without it.
+	Spacing float64 `protobuf:"fixed64,4,opt,name=spacing,proto3" json:"spacing,omitempty"`
+	// The utilized-depth tolerance applied, as a fraction of mid. Per index
+	// rather than a constant, so it is published rather than assumed.
+	DeviationFromMid float64 `protobuf:"fixed64,5,opt,name=deviation_from_mid,json=deviationFromMid,proto3" json:"deviation_from_mid,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *IndexOBRateParameters) Reset() {
+	*x = IndexOBRateParameters{}
+	mi := &file_sdk_stream_index_ob_rate_v1_response_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *IndexOBRateParameters) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*IndexOBRateParameters) ProtoMessage() {}
+
+func (x *IndexOBRateParameters) ProtoReflect() protoreflect.Message {
+	mi := &file_sdk_stream_index_ob_rate_v1_response_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use IndexOBRateParameters.ProtoReflect.Descriptor instead.
+func (*IndexOBRateParameters) Descriptor() ([]byte, []int) {
+	return file_sdk_stream_index_ob_rate_v1_response_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *IndexOBRateParameters) GetUtilizedDepth() float64 {
+	if x != nil {
+		return x.UtilizedDepth
+	}
+	return 0
+}
+
+func (x *IndexOBRateParameters) GetLambda() float64 {
+	if x != nil {
+		return x.Lambda
+	}
+	return 0
+}
+
+func (x *IndexOBRateParameters) GetNf() float64 {
+	if x != nil {
+		return x.Nf
+	}
+	return 0
+}
+
+func (x *IndexOBRateParameters) GetSpacing() float64 {
+	if x != nil {
+		return x.Spacing
+	}
+	return 0
+}
+
+func (x *IndexOBRateParameters) GetDeviationFromMid() float64 {
+	if x != nil {
+		return x.DeviationFromMid
+	}
+	return 0
+}
+
+// IndexOBRateDetail is the whole calculation behind a rate: its parameters and
+// every grid point. Sent only when the request asks for it (detail = true): it
+// is 97-99% of the message, and most clients need only the price.
+type IndexOBRateDetail struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The parameters the calculation used.
+	Parameters *IndexOBRateParameters `protobuf:"bytes,1,opt,name=parameters,proto3" json:"parameters,omitempty"`
+	// Every grid point of the calculation, ascending in v.
+	Data          []*IndexOBRateGridPoint `protobuf:"bytes,2,rep,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *IndexOBRateDetail) Reset() {
+	*x = IndexOBRateDetail{}
+	mi := &file_sdk_stream_index_ob_rate_v1_response_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *IndexOBRateDetail) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*IndexOBRateDetail) ProtoMessage() {}
+
+func (x *IndexOBRateDetail) ProtoReflect() protoreflect.Message {
+	mi := &file_sdk_stream_index_ob_rate_v1_response_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use IndexOBRateDetail.ProtoReflect.Descriptor instead.
+func (*IndexOBRateDetail) Descriptor() ([]byte, []int) {
+	return file_sdk_stream_index_ob_rate_v1_response_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *IndexOBRateDetail) GetParameters() *IndexOBRateParameters {
+	if x != nil {
+		return x.Parameters
+	}
+	return nil
+}
+
+func (x *IndexOBRateDetail) GetData() []*IndexOBRateGridPoint {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
 // StreamIndexOBRateResponseV1 is one published order-book-based index value,
-// together with the whole calculation that produced it.
+// together with, on request, the whole calculation that produced it.
 //
 // It cannot reuse the trade-based index response: that message has nowhere to
 // carry the per-grid-point detail below, and the detail is the point. A client
-// holding this message and the consolidated book tick it names can recompute
-// the published value end to end.
+// holding this message with its detail and the consolidated book tick it names
+// can recompute the published value end to end.
 type StreamIndexOBRateResponseV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Published index code, as configured, for example "KK_RFR_BTCUSD_OB".
 	IndexName string `protobuf:"bytes,1,opt,name=index_name,json=indexName,proto3" json:"index_name,omitempty"`
-	// Instrument code, for example "btc-usd". Carried from the consolidated
-	// book rather than configured here: the pair is a property of the source
-	// feed, so duplicating it in index configuration would let the two drift.
-	Code string `protobuf:"bytes,2,opt,name=code,proto3" json:"code,omitempty"`
+	// The pair, for example "btc-usd". Carried from the consolidated book rather
+	// than configured here: the pair is a property of the source feed, so
+	// duplicating it in index configuration would let the two drift. Named
+	// `code` until IND-3020, on the same field number: the wire format is
+	// unchanged, only the name a client reads (JSON, generated getters) is.
+	Pair string `protobuf:"bytes,2,opt,name=pair,proto3" json:"pair,omitempty"`
 	// Instrument class. See https://docs.kaiko.com/?python#instruments.
 	InstrumentClass string `protobuf:"bytes,3,opt,name=instrument_class,json=instrumentClass,proto3" json:"instrument_class,omitempty"`
 	// Name of the consolidated feed this value was computed from.
 	SourceFeed string `protobuf:"bytes,4,opt,name=source_feed,json=sourceFeed,proto3" json:"source_feed,omitempty"`
+	// Exchange codes the source feed is configured with, ascending, whether or
+	// not they contributed (IND-2914). Carried through from the consolidated
+	// tick: an exchange listed here and not in contributing_exchanges was left
+	// out of the book this value was computed from.
+	ExchangeList []string `protobuf:"bytes,17,rep,name=exchange_list,json=exchangeList,proto3" json:"exchange_list,omitempty"` // protolint:disable:this REPEATED_FIELD_NAMES_PLURALIZED
 	// Exchange codes that contributed to the book this value was computed from,
 	// ascending. Carried through from the consolidated tick, so a thin
 	// composition is visible on the rate itself rather than only upstream.
 	// Named exchanges until IND-2914; same field number.
 	ContributingExchanges []string `protobuf:"bytes,5,rep,name=contributing_exchanges,json=contributingExchanges,proto3" json:"contributing_exchanges,omitempty"`
-	// The published index value, rounded to the configured precision.
-	//
-	// Equal to the sum of data[].weighted_price to within that precision. A
-	// value is never published as zero when it could not be computed: a tick
-	// with insufficient depth is not published at all, because a zero would be
-	// indistinguishable from a real quote.
-	Price float64 `protobuf:"fixed64,6,opt,name=price,proto3" json:"price,omitempty"`
-	// Utilized depth: the deepest size on the grid whose mid-spread is still
-	// within the configured tolerance of the mid. Everything beyond it is
-	// discarded as too far from the market to price against.
-	UtilizedDepth float64 `protobuf:"fixed64,7,opt,name=utilized_depth,json=utilizedDepth,proto3" json:"utilized_depth,omitempty"`
-	// Exponential decay parameter, 1/(lambda_factor * utilized_depth). It is
-	// derived from the utilized depth rather than fixed, so the weighting
-	// adapts to how deep the usable book actually is.
-	Lambda float64 `protobuf:"fixed64,8,opt,name=lambda,proto3" json:"lambda,omitempty"`
-	// Normalisation factor: the sum of the unnormalised weights, published so a
-	// client can check the weights add to one.
-	Nf float64 `protobuf:"fixed64,9,opt,name=nf,proto3" json:"nf,omitempty"`
-	// Every grid point of the calculation, ascending in v.
-	Data []*IndexOBRateGridPoint `protobuf:"bytes,10,rep,name=data,proto3" json:"data,omitempty"`
-	// Publication time: when this value was published. The book it was computed
-	// from is named by ob_timestamp, so a client can tell the two apart: two
-	// values computed from the same book share ob_timestamp and differ here.
-	TsEvent *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=ts_event,json=tsEvent,proto3" json:"ts_event,omitempty"`
-	// Sequence ID for event. Sortable in lexicographic order.
-	SequenceId string `protobuf:"bytes,12,opt,name=sequence_id,json=sequenceId,proto3" json:"sequence_id,omitempty"`
-	// Volume-grid granularity the calculation used. Published because the grid
-	// sets both the resolution of the sum and where it stops, so a value is not
-	// reproducible without it.
-	Spacing float64 `protobuf:"fixed64,13,opt,name=spacing,proto3" json:"spacing,omitempty"`
-	// The utilized-depth tolerance applied, as a fraction of mid. Per index
-	// rather than a constant, so it is published rather than assumed.
-	DeviationFromMid float64 `protobuf:"fixed64,14,opt,name=deviation_from_mid,json=deviationFromMid,proto3" json:"deviation_from_mid,omitempty"`
 	// Effective time of the consolidated book this value was computed from: the
 	// ts_event of that book, carried through unchanged, so the book can be
 	// fetched from the consolidated book replay and the value recomputed.
@@ -178,18 +302,31 @@ type StreamIndexOBRateResponseV1 struct {
 	// twice (for example after a restart); two values with the same ob_timestamp
 	// may be two different fixings.
 	Timestamp *timestamppb.Timestamp `protobuf:"bytes,16,opt,name=timestamp,proto3" json:"timestamp,omitempty"`
-	// Exchange codes the source feed is configured with, ascending, whether or
-	// not they contributed (IND-2914). Carried through from the consolidated
-	// tick: an exchange listed here and not in contributing_exchanges was left
-	// out of the book this value was computed from.
-	ExchangeList  []string `protobuf:"bytes,17,rep,name=exchange_list,json=exchangeList,proto3" json:"exchange_list,omitempty"` // protolint:disable:this REPEATED_FIELD_NAMES_PLURALIZED
+	// The published index value, rounded to the configured precision.
+	//
+	// Equal to the sum of detail.data[].weighted_price to within that precision.
+	// Absent, not zero, when the rate could not be calculated for this fixing
+	// (IND-3026): the message is still published, so a client can tell a fixing
+	// without a price from a lost message, and it then has no detail,
+	// ob_timestamp or contributing_exchanges either. A zero would be
+	// indistinguishable from a real quote.
+	Price *float64 `protobuf:"fixed64,6,opt,name=price,proto3,oneof" json:"price,omitempty"`
+	// The calculation behind price: its parameters and every grid point. Set only
+	// when the request asks for it (detail = true).
+	Detail *IndexOBRateDetail `protobuf:"bytes,18,opt,name=detail,proto3" json:"detail,omitempty"`
+	// Publication time: when this value was published. The book it was computed
+	// from is named by ob_timestamp, so a client can tell the two apart: two
+	// values computed from the same book share ob_timestamp and differ here.
+	TsEvent *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=ts_event,json=tsEvent,proto3" json:"ts_event,omitempty"`
+	// Sequence ID for event. Sortable in lexicographic order.
+	SequenceId    string `protobuf:"bytes,12,opt,name=sequence_id,json=sequenceId,proto3" json:"sequence_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *StreamIndexOBRateResponseV1) Reset() {
 	*x = StreamIndexOBRateResponseV1{}
-	mi := &file_sdk_stream_index_ob_rate_v1_response_proto_msgTypes[1]
+	mi := &file_sdk_stream_index_ob_rate_v1_response_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -201,7 +338,7 @@ func (x *StreamIndexOBRateResponseV1) String() string {
 func (*StreamIndexOBRateResponseV1) ProtoMessage() {}
 
 func (x *StreamIndexOBRateResponseV1) ProtoReflect() protoreflect.Message {
-	mi := &file_sdk_stream_index_ob_rate_v1_response_proto_msgTypes[1]
+	mi := &file_sdk_stream_index_ob_rate_v1_response_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -214,7 +351,7 @@ func (x *StreamIndexOBRateResponseV1) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StreamIndexOBRateResponseV1.ProtoReflect.Descriptor instead.
 func (*StreamIndexOBRateResponseV1) Descriptor() ([]byte, []int) {
-	return file_sdk_stream_index_ob_rate_v1_response_proto_rawDescGZIP(), []int{1}
+	return file_sdk_stream_index_ob_rate_v1_response_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *StreamIndexOBRateResponseV1) GetIndexName() string {
@@ -224,9 +361,9 @@ func (x *StreamIndexOBRateResponseV1) GetIndexName() string {
 	return ""
 }
 
-func (x *StreamIndexOBRateResponseV1) GetCode() string {
+func (x *StreamIndexOBRateResponseV1) GetPair() string {
 	if x != nil {
-		return x.Code
+		return x.Pair
 	}
 	return ""
 }
@@ -245,6 +382,13 @@ func (x *StreamIndexOBRateResponseV1) GetSourceFeed() string {
 	return ""
 }
 
+func (x *StreamIndexOBRateResponseV1) GetExchangeList() []string {
+	if x != nil {
+		return x.ExchangeList
+	}
+	return nil
+}
+
 func (x *StreamIndexOBRateResponseV1) GetContributingExchanges() []string {
 	if x != nil {
 		return x.ContributingExchanges
@@ -252,37 +396,30 @@ func (x *StreamIndexOBRateResponseV1) GetContributingExchanges() []string {
 	return nil
 }
 
+func (x *StreamIndexOBRateResponseV1) GetObTimestamp() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ObTimestamp
+	}
+	return nil
+}
+
+func (x *StreamIndexOBRateResponseV1) GetTimestamp() *timestamppb.Timestamp {
+	if x != nil {
+		return x.Timestamp
+	}
+	return nil
+}
+
 func (x *StreamIndexOBRateResponseV1) GetPrice() float64 {
-	if x != nil {
-		return x.Price
+	if x != nil && x.Price != nil {
+		return *x.Price
 	}
 	return 0
 }
 
-func (x *StreamIndexOBRateResponseV1) GetUtilizedDepth() float64 {
+func (x *StreamIndexOBRateResponseV1) GetDetail() *IndexOBRateDetail {
 	if x != nil {
-		return x.UtilizedDepth
-	}
-	return 0
-}
-
-func (x *StreamIndexOBRateResponseV1) GetLambda() float64 {
-	if x != nil {
-		return x.Lambda
-	}
-	return 0
-}
-
-func (x *StreamIndexOBRateResponseV1) GetNf() float64 {
-	if x != nil {
-		return x.Nf
-	}
-	return 0
-}
-
-func (x *StreamIndexOBRateResponseV1) GetData() []*IndexOBRateGridPoint {
-	if x != nil {
-		return x.Data
+		return x.Detail
 	}
 	return nil
 }
@@ -301,41 +438,6 @@ func (x *StreamIndexOBRateResponseV1) GetSequenceId() string {
 	return ""
 }
 
-func (x *StreamIndexOBRateResponseV1) GetSpacing() float64 {
-	if x != nil {
-		return x.Spacing
-	}
-	return 0
-}
-
-func (x *StreamIndexOBRateResponseV1) GetDeviationFromMid() float64 {
-	if x != nil {
-		return x.DeviationFromMid
-	}
-	return 0
-}
-
-func (x *StreamIndexOBRateResponseV1) GetObTimestamp() *timestamppb.Timestamp {
-	if x != nil {
-		return x.ObTimestamp
-	}
-	return nil
-}
-
-func (x *StreamIndexOBRateResponseV1) GetTimestamp() *timestamppb.Timestamp {
-	if x != nil {
-		return x.Timestamp
-	}
-	return nil
-}
-
-func (x *StreamIndexOBRateResponseV1) GetExchangeList() []string {
-	if x != nil {
-		return x.ExchangeList
-	}
-	return nil
-}
-
 var File_sdk_stream_index_ob_rate_v1_response_proto protoreflect.FileDescriptor
 
 const file_sdk_stream_index_ob_rate_v1_response_proto_rawDesc = "" +
@@ -345,29 +447,37 @@ const file_sdk_stream_index_ob_rate_v1_response_proto_rawDesc = "" +
 	"\x01v\x18\x01 \x01(\x01R\x01v\x12\x15\n" +
 	"\x06mid_pv\x18\x02 \x01(\x01R\x05midPv\x12\x16\n" +
 	"\x06weight\x18\x03 \x01(\x01R\x06weight\x12%\n" +
-	"\x0eweighted_price\x18\x04 \x01(\x01R\rweightedPrice\"\xaa\x05\n" +
+	"\x0eweighted_price\x18\x04 \x01(\x01R\rweightedPrice\"\xae\x01\n" +
+	"\x15IndexOBRateParameters\x12%\n" +
+	"\x0eutilized_depth\x18\x01 \x01(\x01R\rutilizedDepth\x12\x16\n" +
+	"\x06lambda\x18\x02 \x01(\x01R\x06lambda\x12\x0e\n" +
+	"\x02nf\x18\x03 \x01(\x01R\x02nf\x12\x18\n" +
+	"\aspacing\x18\x04 \x01(\x01R\aspacing\x12,\n" +
+	"\x12deviation_from_mid\x18\x05 \x01(\x01R\x10deviationFromMid\"\x88\x01\n" +
+	"\x11IndexOBRateDetail\x12?\n" +
+	"\n" +
+	"parameters\x18\x01 \x01(\v2\x1f.kaikosdk.IndexOBRateParametersR\n" +
+	"parameters\x122\n" +
+	"\x04data\x18\x02 \x03(\v2\x1e.kaikosdk.IndexOBRateGridPointR\x04data\"\x8c\x05\n" +
 	"\x1bStreamIndexOBRateResponseV1\x12\x1d\n" +
 	"\n" +
 	"index_name\x18\x01 \x01(\tR\tindexName\x12\x12\n" +
-	"\x04code\x18\x02 \x01(\tR\x04code\x12)\n" +
+	"\x04pair\x18\x02 \x01(\tR\x04pair\x12)\n" +
 	"\x10instrument_class\x18\x03 \x01(\tR\x0finstrumentClass\x12\x1f\n" +
 	"\vsource_feed\x18\x04 \x01(\tR\n" +
-	"sourceFeed\x125\n" +
-	"\x16contributing_exchanges\x18\x05 \x03(\tR\x15contributingExchanges\x12\x14\n" +
-	"\x05price\x18\x06 \x01(\x01R\x05price\x12%\n" +
-	"\x0eutilized_depth\x18\a \x01(\x01R\rutilizedDepth\x12\x16\n" +
-	"\x06lambda\x18\b \x01(\x01R\x06lambda\x12\x0e\n" +
-	"\x02nf\x18\t \x01(\x01R\x02nf\x122\n" +
-	"\x04data\x18\n" +
-	" \x03(\v2\x1e.kaikosdk.IndexOBRateGridPointR\x04data\x125\n" +
+	"sourceFeed\x12#\n" +
+	"\rexchange_list\x18\x11 \x03(\tR\fexchangeList\x125\n" +
+	"\x16contributing_exchanges\x18\x05 \x03(\tR\x15contributingExchanges\x12=\n" +
+	"\fob_timestamp\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vobTimestamp\x128\n" +
+	"\ttimestamp\x18\x10 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp\x12\x19\n" +
+	"\x05price\x18\x06 \x01(\x01H\x00R\x05price\x88\x01\x01\x123\n" +
+	"\x06detail\x18\x12 \x01(\v2\x1b.kaikosdk.IndexOBRateDetailR\x06detail\x125\n" +
 	"\bts_event\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\atsEvent\x12\x1f\n" +
 	"\vsequence_id\x18\f \x01(\tR\n" +
-	"sequenceId\x12\x18\n" +
-	"\aspacing\x18\r \x01(\x01R\aspacing\x12,\n" +
-	"\x12deviation_from_mid\x18\x0e \x01(\x01R\x10deviationFromMid\x12=\n" +
-	"\fob_timestamp\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vobTimestamp\x128\n" +
-	"\ttimestamp\x18\x10 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp\x12#\n" +
-	"\rexchange_list\x18\x11 \x03(\tR\fexchangeListB\x95\x01\n" +
+	"sequenceIdB\b\n" +
+	"\x06_priceJ\x04\b\a\x10\bJ\x04\b\b\x10\tJ\x04\b\t\x10\n" +
+	"J\x04\b\n" +
+	"\x10\vJ\x04\b\r\x10\x0eJ\x04\b\x0e\x10\x0fR\x0eutilized_depthR\x06lambdaR\x02nfR\x04dataR\aspacingR\x12deviation_from_midR\x04codeB\x95\x01\n" +
 	"%com.kaiko.sdk.stream.index_ob_rate_v1P\x01ZJgithub.com/kaikodata/kaiko-go-sdk/stream/index_ob_rate_v1;index_ob_rate_v1\xaa\x02\x1dKaikoSdk.Stream.IndexOBRateV1b\x06proto3"
 
 var (
@@ -382,22 +492,26 @@ func file_sdk_stream_index_ob_rate_v1_response_proto_rawDescGZIP() []byte {
 	return file_sdk_stream_index_ob_rate_v1_response_proto_rawDescData
 }
 
-var file_sdk_stream_index_ob_rate_v1_response_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
+var file_sdk_stream_index_ob_rate_v1_response_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_sdk_stream_index_ob_rate_v1_response_proto_goTypes = []any{
 	(*IndexOBRateGridPoint)(nil),        // 0: kaikosdk.IndexOBRateGridPoint
-	(*StreamIndexOBRateResponseV1)(nil), // 1: kaikosdk.StreamIndexOBRateResponseV1
-	(*timestamppb.Timestamp)(nil),       // 2: google.protobuf.Timestamp
+	(*IndexOBRateParameters)(nil),       // 1: kaikosdk.IndexOBRateParameters
+	(*IndexOBRateDetail)(nil),           // 2: kaikosdk.IndexOBRateDetail
+	(*StreamIndexOBRateResponseV1)(nil), // 3: kaikosdk.StreamIndexOBRateResponseV1
+	(*timestamppb.Timestamp)(nil),       // 4: google.protobuf.Timestamp
 }
 var file_sdk_stream_index_ob_rate_v1_response_proto_depIdxs = []int32{
-	0, // 0: kaikosdk.StreamIndexOBRateResponseV1.data:type_name -> kaikosdk.IndexOBRateGridPoint
-	2, // 1: kaikosdk.StreamIndexOBRateResponseV1.ts_event:type_name -> google.protobuf.Timestamp
-	2, // 2: kaikosdk.StreamIndexOBRateResponseV1.ob_timestamp:type_name -> google.protobuf.Timestamp
-	2, // 3: kaikosdk.StreamIndexOBRateResponseV1.timestamp:type_name -> google.protobuf.Timestamp
-	4, // [4:4] is the sub-list for method output_type
-	4, // [4:4] is the sub-list for method input_type
-	4, // [4:4] is the sub-list for extension type_name
-	4, // [4:4] is the sub-list for extension extendee
-	0, // [0:4] is the sub-list for field type_name
+	1, // 0: kaikosdk.IndexOBRateDetail.parameters:type_name -> kaikosdk.IndexOBRateParameters
+	0, // 1: kaikosdk.IndexOBRateDetail.data:type_name -> kaikosdk.IndexOBRateGridPoint
+	4, // 2: kaikosdk.StreamIndexOBRateResponseV1.ob_timestamp:type_name -> google.protobuf.Timestamp
+	4, // 3: kaikosdk.StreamIndexOBRateResponseV1.timestamp:type_name -> google.protobuf.Timestamp
+	2, // 4: kaikosdk.StreamIndexOBRateResponseV1.detail:type_name -> kaikosdk.IndexOBRateDetail
+	4, // 5: kaikosdk.StreamIndexOBRateResponseV1.ts_event:type_name -> google.protobuf.Timestamp
+	6, // [6:6] is the sub-list for method output_type
+	6, // [6:6] is the sub-list for method input_type
+	6, // [6:6] is the sub-list for extension type_name
+	6, // [6:6] is the sub-list for extension extendee
+	0, // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_sdk_stream_index_ob_rate_v1_response_proto_init() }
@@ -405,13 +519,14 @@ func file_sdk_stream_index_ob_rate_v1_response_proto_init() {
 	if File_sdk_stream_index_ob_rate_v1_response_proto != nil {
 		return
 	}
+	file_sdk_stream_index_ob_rate_v1_response_proto_msgTypes[3].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_sdk_stream_index_ob_rate_v1_response_proto_rawDesc), len(file_sdk_stream_index_ob_rate_v1_response_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   2,
+			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

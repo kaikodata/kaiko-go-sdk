@@ -27,7 +27,10 @@ const (
 type StreamIndexOBRateRequestV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Index codes to subscribe to, for example "KK_RFR_BTCUSD_OB".
-	IndexCodes    []string `protobuf:"bytes,1,rep,name=index_codes,json=indexCodes,proto3" json:"index_codes,omitempty"`
+	IndexCodes []string `protobuf:"bytes,1,rep,name=index_codes,json=indexCodes,proto3" json:"index_codes,omitempty"`
+	// Also send the calculation behind each value (the response's detail:
+	// parameters and grid points). Off by default: it is 97-99% of the message.
+	Detail        bool `protobuf:"varint,2,opt,name=detail,proto3" json:"detail,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -69,6 +72,13 @@ func (x *StreamIndexOBRateRequestV1) GetIndexCodes() []string {
 	return nil
 }
 
+func (x *StreamIndexOBRateRequestV1) GetDetail() bool {
+	if x != nil {
+		return x.Detail
+	}
+	return false
+}
+
 // StreamIndexOBRateReplayRequestV1 is the request message for replaying the
 // order-book-based index rate stream.
 type StreamIndexOBRateReplayRequestV1 struct {
@@ -76,7 +86,10 @@ type StreamIndexOBRateReplayRequestV1 struct {
 	// Index codes to replay, for example "KK_RFR_BTCUSD_OB".
 	IndexCodes []string `protobuf:"bytes,1,rep,name=index_codes,json=indexCodes,proto3" json:"index_codes,omitempty"`
 	// Data interval for replay data.
-	Interval      *core.DataInterval `protobuf:"bytes,2,opt,name=interval,proto3" json:"interval,omitempty"`
+	Interval *core.DataInterval `protobuf:"bytes,2,opt,name=interval,proto3" json:"interval,omitempty"`
+	// Also send the calculation behind each value (the response's detail:
+	// parameters and grid points). Off by default: it is 97-99% of the message.
+	Detail        bool `protobuf:"varint,3,opt,name=detail,proto3" json:"detail,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -125,18 +138,27 @@ func (x *StreamIndexOBRateReplayRequestV1) GetInterval() *core.DataInterval {
 	return nil
 }
 
+func (x *StreamIndexOBRateReplayRequestV1) GetDetail() bool {
+	if x != nil {
+		return x.Detail
+	}
+	return false
+}
+
 var File_sdk_stream_index_ob_rate_v1_request_proto protoreflect.FileDescriptor
 
 const file_sdk_stream_index_ob_rate_v1_request_proto_rawDesc = "" +
 	"\n" +
-	")sdk/stream/index_ob_rate_v1/request.proto\x12\bkaikosdk\x1a\x1csdk/core/data_interval.proto\"=\n" +
+	")sdk/stream/index_ob_rate_v1/request.proto\x12\bkaikosdk\x1a\x1csdk/core/data_interval.proto\"U\n" +
 	"\x1aStreamIndexOBRateRequestV1\x12\x1f\n" +
 	"\vindex_codes\x18\x01 \x03(\tR\n" +
-	"indexCodes\"w\n" +
+	"indexCodes\x12\x16\n" +
+	"\x06detail\x18\x02 \x01(\bR\x06detail\"\x8f\x01\n" +
 	" StreamIndexOBRateReplayRequestV1\x12\x1f\n" +
 	"\vindex_codes\x18\x01 \x03(\tR\n" +
 	"indexCodes\x122\n" +
-	"\binterval\x18\x02 \x01(\v2\x16.kaikosdk.DataIntervalR\bintervalB\x95\x01\n" +
+	"\binterval\x18\x02 \x01(\v2\x16.kaikosdk.DataIntervalR\binterval\x12\x16\n" +
+	"\x06detail\x18\x03 \x01(\bR\x06detailB\x95\x01\n" +
 	"%com.kaiko.sdk.stream.index_ob_rate_v1P\x01ZJgithub.com/kaikodata/kaiko-go-sdk/stream/index_ob_rate_v1;index_ob_rate_v1\xaa\x02\x1dKaikoSdk.Stream.IndexOBRateV1b\x06proto3"
 
 var (

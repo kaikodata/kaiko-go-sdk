@@ -12,6 +12,8 @@ Go client library for the Kaiko gRPC API. This SDK provides auto-generated gRPC 
 go get github.com/kaikodata/kaiko-go-sdk
 ```
 
+API documentation is on [pkg.go.dev](https://pkg.go.dev/github.com/kaikodata/kaiko-go-sdk).
+
 ## Requirements
 
 - Go 1.26+
