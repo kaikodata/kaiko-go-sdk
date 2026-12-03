@@ -23,6 +23,121 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// KaikoStatus says whether Kaiko publishes the rate's price. It is Kaiko's
+// decision, apart from any exchange trading status.
+type KaikoStatus int32
+
+const (
+	// Not set by the publisher: read it as OPEN.
+	KaikoStatus_KAIKO_STATUS_UNKNOWN KaikoStatus = 0
+	// Published as usual; an empty price is an ordinary gap (no trade).
+	KaikoStatus_KAIKO_STATUS_OPEN KaikoStatus = 1
+	// Kaiko withheld the price: keep the last one and mark it stale.
+	KaikoStatus_KAIKO_STATUS_HALTED KaikoStatus = 2
+)
+
+// Enum value maps for KaikoStatus.
+var (
+	KaikoStatus_name = map[int32]string{
+		0: "KAIKO_STATUS_UNKNOWN",
+		1: "KAIKO_STATUS_OPEN",
+		2: "KAIKO_STATUS_HALTED",
+	}
+	KaikoStatus_value = map[string]int32{
+		"KAIKO_STATUS_UNKNOWN": 0,
+		"KAIKO_STATUS_OPEN":    1,
+		"KAIKO_STATUS_HALTED":  2,
+	}
+)
+
+func (x KaikoStatus) Enum() *KaikoStatus {
+	p := new(KaikoStatus)
+	*p = x
+	return p
+}
+
+func (x KaikoStatus) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (KaikoStatus) Descriptor() protoreflect.EnumDescriptor {
+	return file_sdk_stream_index_v1_response_proto_enumTypes[0].Descriptor()
+}
+
+func (KaikoStatus) Type() protoreflect.EnumType {
+	return &file_sdk_stream_index_v1_response_proto_enumTypes[0]
+}
+
+func (x KaikoStatus) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use KaikoStatus.Descriptor instead.
+func (KaikoStatus) EnumDescriptor() ([]byte, []int) {
+	return file_sdk_stream_index_v1_response_proto_rawDescGZIP(), []int{0}
+}
+
+// QuarantineCause is why Kaiko withheld a price.
+type QuarantineCause int32
+
+const (
+	// Not set.
+	QuarantineCause_QUARANTINE_CAUSE_UNKNOWN QuarantineCause = 0
+	// Held by Kaiko operations.
+	QuarantineCause_QUARANTINE_CAUSE_HELD QuarantineCause = 1
+	// Held by Kaiko's automatic check (an implausible jump).
+	QuarantineCause_QUARANTINE_CAUSE_AUTO QuarantineCause = 2
+	// This tick's price was not a valid number; the next tick publishes again.
+	QuarantineCause_QUARANTINE_CAUSE_INVALID QuarantineCause = 3
+	// A rate this one is built on, or its fallback, is held.
+	QuarantineCause_QUARANTINE_CAUSE_UPSTREAM QuarantineCause = 4
+)
+
+// Enum value maps for QuarantineCause.
+var (
+	QuarantineCause_name = map[int32]string{
+		0: "QUARANTINE_CAUSE_UNKNOWN",
+		1: "QUARANTINE_CAUSE_HELD",
+		2: "QUARANTINE_CAUSE_AUTO",
+		3: "QUARANTINE_CAUSE_INVALID",
+		4: "QUARANTINE_CAUSE_UPSTREAM",
+	}
+	QuarantineCause_value = map[string]int32{
+		"QUARANTINE_CAUSE_UNKNOWN":  0,
+		"QUARANTINE_CAUSE_HELD":     1,
+		"QUARANTINE_CAUSE_AUTO":     2,
+		"QUARANTINE_CAUSE_INVALID":  3,
+		"QUARANTINE_CAUSE_UPSTREAM": 4,
+	}
+)
+
+func (x QuarantineCause) Enum() *QuarantineCause {
+	p := new(QuarantineCause)
+	*p = x
+	return p
+}
+
+func (x QuarantineCause) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (QuarantineCause) Descriptor() protoreflect.EnumDescriptor {
+	return file_sdk_stream_index_v1_response_proto_enumTypes[1].Descriptor()
+}
+
+func (QuarantineCause) Type() protoreflect.EnumType {
+	return &file_sdk_stream_index_v1_response_proto_enumTypes[1]
+}
+
+func (x QuarantineCause) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use QuarantineCause.Descriptor instead.
+func (QuarantineCause) EnumDescriptor() ([]byte, []int) {
+	return file_sdk_stream_index_v1_response_proto_rawDescGZIP(), []int{1}
+}
+
 // StreamIndexServiceResponsePercentage is computation result by percentage.
 type StreamIndexServiceResponsePercentage struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -510,6 +625,62 @@ func (x *FallbackInfo) GetFallbackInterval() *core.DataInterval {
 	return nil
 }
 
+// StreamIndexServiceQuarantine says why and since when a price is withheld. It
+// never carries the withheld price.
+type StreamIndexServiceQuarantine struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Why the price is withheld.
+	Cause QuarantineCause `protobuf:"varint,1,opt,name=cause,proto3,enum=kaikosdk.QuarantineCause" json:"cause,omitempty"`
+	// When the halt started.
+	Since         *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=since,proto3" json:"since,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StreamIndexServiceQuarantine) Reset() {
+	*x = StreamIndexServiceQuarantine{}
+	mi := &file_sdk_stream_index_v1_response_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StreamIndexServiceQuarantine) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StreamIndexServiceQuarantine) ProtoMessage() {}
+
+func (x *StreamIndexServiceQuarantine) ProtoReflect() protoreflect.Message {
+	mi := &file_sdk_stream_index_v1_response_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StreamIndexServiceQuarantine.ProtoReflect.Descriptor instead.
+func (*StreamIndexServiceQuarantine) Descriptor() ([]byte, []int) {
+	return file_sdk_stream_index_v1_response_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *StreamIndexServiceQuarantine) GetCause() QuarantineCause {
+	if x != nil {
+		return x.Cause
+	}
+	return QuarantineCause_QUARANTINE_CAUSE_UNKNOWN
+}
+
+func (x *StreamIndexServiceQuarantine) GetSince() *timestamppb.Timestamp {
+	if x != nil {
+		return x.Since
+	}
+	return nil
+}
+
 // StreamIndexServiceResponseV1
 type StreamIndexServiceResponseV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -549,14 +720,18 @@ type StreamIndexServiceResponseV1 struct {
 	// Publication time of the original, incorrect value being corrected.
 	InitialPublicationTs *timestamppb.Timestamp `protobuf:"bytes,17,opt,name=initial_publication_ts,json=initialPublicationTs,proto3,oneof" json:"initial_publication_ts,omitempty"`
 	// Identifier of the incident that triggered the restatement.
-	IncidentId    *string `protobuf:"bytes,18,opt,name=incident_id,json=incidentId,proto3,oneof" json:"incident_id,omitempty"`
+	IncidentId *string `protobuf:"bytes,18,opt,name=incident_id,json=incidentId,proto3,oneof" json:"incident_id,omitempty"`
+	// Why and since when the price is withheld; set only when kaiko_status is HALTED.
+	Quarantine *StreamIndexServiceQuarantine `protobuf:"bytes,19,opt,name=quarantine,proto3" json:"quarantine,omitempty"`
+	// Whether Kaiko publishes this rate's price. HALTED: no price, see quarantine.
+	KaikoStatus   KaikoStatus `protobuf:"varint,20,opt,name=kaiko_status,json=kaikoStatus,proto3,enum=kaikosdk.KaikoStatus" json:"kaiko_status,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *StreamIndexServiceResponseV1) Reset() {
 	*x = StreamIndexServiceResponseV1{}
-	mi := &file_sdk_stream_index_v1_response_proto_msgTypes[7]
+	mi := &file_sdk_stream_index_v1_response_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -568,7 +743,7 @@ func (x *StreamIndexServiceResponseV1) String() string {
 func (*StreamIndexServiceResponseV1) ProtoMessage() {}
 
 func (x *StreamIndexServiceResponseV1) ProtoReflect() protoreflect.Message {
-	mi := &file_sdk_stream_index_v1_response_proto_msgTypes[7]
+	mi := &file_sdk_stream_index_v1_response_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -581,7 +756,7 @@ func (x *StreamIndexServiceResponseV1) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StreamIndexServiceResponseV1.ProtoReflect.Descriptor instead.
 func (*StreamIndexServiceResponseV1) Descriptor() ([]byte, []int) {
-	return file_sdk_stream_index_v1_response_proto_rawDescGZIP(), []int{7}
+	return file_sdk_stream_index_v1_response_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *StreamIndexServiceResponseV1) GetIndexCode() string {
@@ -703,6 +878,20 @@ func (x *StreamIndexServiceResponseV1) GetIncidentId() string {
 	return ""
 }
 
+func (x *StreamIndexServiceResponseV1) GetQuarantine() *StreamIndexServiceQuarantine {
+	if x != nil {
+		return x.Quarantine
+	}
+	return nil
+}
+
+func (x *StreamIndexServiceResponseV1) GetKaikoStatus() KaikoStatus {
+	if x != nil {
+		return x.KaikoStatus
+	}
+	return KaikoStatus_KAIKO_STATUS_UNKNOWN
+}
+
 var File_sdk_stream_index_v1_response_proto protoreflect.FileDescriptor
 
 const file_sdk_stream_index_v1_response_proto_rawDesc = "" +
@@ -744,7 +933,10 @@ const file_sdk_stream_index_v1_response_proto_rawDesc = "" +
 	"\x11fallback_interval\x18\x04 \x01(\v2\x16.kaikosdk.DataIntervalR\x10fallbackIntervalB\x10\n" +
 	"\x0e_fallback_usedB\x12\n" +
 	"\x10_fallback_sourceB\x15\n" +
-	"\x13_fallback_timestamp\"\xcd\b\n" +
+	"\x13_fallback_timestamp\"\x81\x01\n" +
+	"\x1cStreamIndexServiceQuarantine\x12/\n" +
+	"\x05cause\x18\x01 \x01(\x0e2\x19.kaikosdk.QuarantineCauseR\x05cause\x120\n" +
+	"\x05since\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\x05since\"\xcf\t\n" +
 	"\x1cStreamIndexServiceResponseV1\x12\x1d\n" +
 	"\n" +
 	"index_code\x18\x01 \x01(\tR\tindexCode\x12<\n" +
@@ -766,12 +958,26 @@ const file_sdk_stream_index_v1_response_proto_rawDesc = "" +
 	"\rcorrection_id\x18\x10 \x01(\tH\x02R\fcorrectionId\x88\x01\x01\x12U\n" +
 	"\x16initial_publication_ts\x18\x11 \x01(\v2\x1a.google.protobuf.TimestampH\x03R\x14initialPublicationTs\x88\x01\x01\x12$\n" +
 	"\vincident_id\x18\x12 \x01(\tH\x04R\n" +
-	"incidentId\x88\x01\x01B\x13\n" +
+	"incidentId\x88\x01\x01\x12F\n" +
+	"\n" +
+	"quarantine\x18\x13 \x01(\v2&.kaikosdk.StreamIndexServiceQuarantineR\n" +
+	"quarantine\x128\n" +
+	"\fkaiko_status\x18\x14 \x01(\x0e2\x15.kaikosdk.KaikoStatusR\vkaikoStatusB\x13\n" +
 	"\x11_last_micro_priceB\x15\n" +
 	"\x13_restatement_statusB\x10\n" +
 	"\x0e_correction_idB\x19\n" +
 	"\x17_initial_publication_tsB\x0e\n" +
-	"\f_incident_idJ\x04\b\v\x10\fBw\n" +
+	"\f_incident_idJ\x04\b\v\x10\f*W\n" +
+	"\vKaikoStatus\x12\x18\n" +
+	"\x14KAIKO_STATUS_UNKNOWN\x10\x00\x12\x15\n" +
+	"\x11KAIKO_STATUS_OPEN\x10\x01\x12\x17\n" +
+	"\x13KAIKO_STATUS_HALTED\x10\x02*\xa2\x01\n" +
+	"\x0fQuarantineCause\x12\x1c\n" +
+	"\x18QUARANTINE_CAUSE_UNKNOWN\x10\x00\x12\x19\n" +
+	"\x15QUARANTINE_CAUSE_HELD\x10\x01\x12\x19\n" +
+	"\x15QUARANTINE_CAUSE_AUTO\x10\x02\x12\x1c\n" +
+	"\x18QUARANTINE_CAUSE_INVALID\x10\x03\x12\x1d\n" +
+	"\x19QUARANTINE_CAUSE_UPSTREAM\x10\x04Bw\n" +
 	"\x1dcom.kaiko.sdk.stream.index_v1P\x01Z:github.com/kaikodata/kaiko-go-sdk/stream/index_v1;index_v1\xaa\x02\x17KaikoSdk.Stream.IndexV1b\x06proto3"
 
 var (
@@ -786,44 +992,52 @@ func file_sdk_stream_index_v1_response_proto_rawDescGZIP() []byte {
 	return file_sdk_stream_index_v1_response_proto_rawDescData
 }
 
-var file_sdk_stream_index_v1_response_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
+var file_sdk_stream_index_v1_response_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
+var file_sdk_stream_index_v1_response_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_sdk_stream_index_v1_response_proto_goTypes = []any{
-	(*StreamIndexServiceResponsePercentage)(nil),  // 0: kaikosdk.StreamIndexServiceResponsePercentage
-	(*StreamIndexServiceResponsePairs)(nil),       // 1: kaikosdk.StreamIndexServiceResponsePairs
-	(*StreamIndexServiceUnderlyingTrade)(nil),     // 2: kaikosdk.StreamIndexServiceUnderlyingTrade
-	(*StreamIndexServiceResponseInstruments)(nil), // 3: kaikosdk.StreamIndexServiceResponseInstruments
-	(*StreamIndexServiceLastMicroPrice)(nil),      // 4: kaikosdk.StreamIndexServiceLastMicroPrice
-	(*StreamIndexServiceResponseBaseAsset)(nil),   // 5: kaikosdk.StreamIndexServiceResponseBaseAsset
-	(*FallbackInfo)(nil),                          // 6: kaikosdk.FallbackInfo
-	(*StreamIndexServiceResponseV1)(nil),          // 7: kaikosdk.StreamIndexServiceResponseV1
-	(*timestamppb.Timestamp)(nil),                 // 8: google.protobuf.Timestamp
-	(*core.DataInterval)(nil),                     // 9: kaikosdk.DataInterval
-	(StreamIndexCommodity)(0),                     // 10: kaikosdk.StreamIndexCommodity
-	(*core.TimestampValue)(nil),                   // 11: kaikosdk.TimestampValue
+	(KaikoStatus)(0),                              // 0: kaikosdk.KaikoStatus
+	(QuarantineCause)(0),                          // 1: kaikosdk.QuarantineCause
+	(*StreamIndexServiceResponsePercentage)(nil),  // 2: kaikosdk.StreamIndexServiceResponsePercentage
+	(*StreamIndexServiceResponsePairs)(nil),       // 3: kaikosdk.StreamIndexServiceResponsePairs
+	(*StreamIndexServiceUnderlyingTrade)(nil),     // 4: kaikosdk.StreamIndexServiceUnderlyingTrade
+	(*StreamIndexServiceResponseInstruments)(nil), // 5: kaikosdk.StreamIndexServiceResponseInstruments
+	(*StreamIndexServiceLastMicroPrice)(nil),      // 6: kaikosdk.StreamIndexServiceLastMicroPrice
+	(*StreamIndexServiceResponseBaseAsset)(nil),   // 7: kaikosdk.StreamIndexServiceResponseBaseAsset
+	(*FallbackInfo)(nil),                          // 8: kaikosdk.FallbackInfo
+	(*StreamIndexServiceQuarantine)(nil),          // 9: kaikosdk.StreamIndexServiceQuarantine
+	(*StreamIndexServiceResponseV1)(nil),          // 10: kaikosdk.StreamIndexServiceResponseV1
+	(*timestamppb.Timestamp)(nil),                 // 11: google.protobuf.Timestamp
+	(*core.DataInterval)(nil),                     // 12: kaikosdk.DataInterval
+	(StreamIndexCommodity)(0),                     // 13: kaikosdk.StreamIndexCommodity
+	(*core.TimestampValue)(nil),                   // 14: kaikosdk.TimestampValue
 }
 var file_sdk_stream_index_v1_response_proto_depIdxs = []int32{
-	1,  // 0: kaikosdk.StreamIndexServiceResponsePercentage.pairs:type_name -> kaikosdk.StreamIndexServiceResponsePairs
-	3,  // 1: kaikosdk.StreamIndexServiceResponsePairs.instruments:type_name -> kaikosdk.StreamIndexServiceResponseInstruments
-	8,  // 2: kaikosdk.StreamIndexServiceUnderlyingTrade.datetime:type_name -> google.protobuf.Timestamp
-	2,  // 3: kaikosdk.StreamIndexServiceResponseInstruments.underlying_trade:type_name -> kaikosdk.StreamIndexServiceUnderlyingTrade
-	8,  // 4: kaikosdk.StreamIndexServiceLastMicroPrice.last_trade_time:type_name -> google.protobuf.Timestamp
-	8,  // 5: kaikosdk.FallbackInfo.fallback_timestamp:type_name -> google.protobuf.Timestamp
-	9,  // 6: kaikosdk.FallbackInfo.fallback_interval:type_name -> kaikosdk.DataInterval
-	10, // 7: kaikosdk.StreamIndexServiceResponseV1.commodity:type_name -> kaikosdk.StreamIndexCommodity
-	9,  // 8: kaikosdk.StreamIndexServiceResponseV1.interval:type_name -> kaikosdk.DataInterval
-	5,  // 9: kaikosdk.StreamIndexServiceResponseV1.bases:type_name -> kaikosdk.StreamIndexServiceResponseBaseAsset
-	0,  // 10: kaikosdk.StreamIndexServiceResponseV1.percentages:type_name -> kaikosdk.StreamIndexServiceResponsePercentage
-	8,  // 11: kaikosdk.StreamIndexServiceResponseV1.ts_event:type_name -> google.protobuf.Timestamp
-	8,  // 12: kaikosdk.StreamIndexServiceResponseV1.last_ingest_time:type_name -> google.protobuf.Timestamp
-	11, // 13: kaikosdk.StreamIndexServiceResponseV1.last_anomaly_ingest_time:type_name -> kaikosdk.TimestampValue
-	6,  // 14: kaikosdk.StreamIndexServiceResponseV1.fallback_info:type_name -> kaikosdk.FallbackInfo
-	4,  // 15: kaikosdk.StreamIndexServiceResponseV1.last_micro_price:type_name -> kaikosdk.StreamIndexServiceLastMicroPrice
-	8,  // 16: kaikosdk.StreamIndexServiceResponseV1.initial_publication_ts:type_name -> google.protobuf.Timestamp
-	17, // [17:17] is the sub-list for method output_type
-	17, // [17:17] is the sub-list for method input_type
-	17, // [17:17] is the sub-list for extension type_name
-	17, // [17:17] is the sub-list for extension extendee
-	0,  // [0:17] is the sub-list for field type_name
+	3,  // 0: kaikosdk.StreamIndexServiceResponsePercentage.pairs:type_name -> kaikosdk.StreamIndexServiceResponsePairs
+	5,  // 1: kaikosdk.StreamIndexServiceResponsePairs.instruments:type_name -> kaikosdk.StreamIndexServiceResponseInstruments
+	11, // 2: kaikosdk.StreamIndexServiceUnderlyingTrade.datetime:type_name -> google.protobuf.Timestamp
+	4,  // 3: kaikosdk.StreamIndexServiceResponseInstruments.underlying_trade:type_name -> kaikosdk.StreamIndexServiceUnderlyingTrade
+	11, // 4: kaikosdk.StreamIndexServiceLastMicroPrice.last_trade_time:type_name -> google.protobuf.Timestamp
+	11, // 5: kaikosdk.FallbackInfo.fallback_timestamp:type_name -> google.protobuf.Timestamp
+	12, // 6: kaikosdk.FallbackInfo.fallback_interval:type_name -> kaikosdk.DataInterval
+	1,  // 7: kaikosdk.StreamIndexServiceQuarantine.cause:type_name -> kaikosdk.QuarantineCause
+	11, // 8: kaikosdk.StreamIndexServiceQuarantine.since:type_name -> google.protobuf.Timestamp
+	13, // 9: kaikosdk.StreamIndexServiceResponseV1.commodity:type_name -> kaikosdk.StreamIndexCommodity
+	12, // 10: kaikosdk.StreamIndexServiceResponseV1.interval:type_name -> kaikosdk.DataInterval
+	7,  // 11: kaikosdk.StreamIndexServiceResponseV1.bases:type_name -> kaikosdk.StreamIndexServiceResponseBaseAsset
+	2,  // 12: kaikosdk.StreamIndexServiceResponseV1.percentages:type_name -> kaikosdk.StreamIndexServiceResponsePercentage
+	11, // 13: kaikosdk.StreamIndexServiceResponseV1.ts_event:type_name -> google.protobuf.Timestamp
+	11, // 14: kaikosdk.StreamIndexServiceResponseV1.last_ingest_time:type_name -> google.protobuf.Timestamp
+	14, // 15: kaikosdk.StreamIndexServiceResponseV1.last_anomaly_ingest_time:type_name -> kaikosdk.TimestampValue
+	8,  // 16: kaikosdk.StreamIndexServiceResponseV1.fallback_info:type_name -> kaikosdk.FallbackInfo
+	6,  // 17: kaikosdk.StreamIndexServiceResponseV1.last_micro_price:type_name -> kaikosdk.StreamIndexServiceLastMicroPrice
+	11, // 18: kaikosdk.StreamIndexServiceResponseV1.initial_publication_ts:type_name -> google.protobuf.Timestamp
+	9,  // 19: kaikosdk.StreamIndexServiceResponseV1.quarantine:type_name -> kaikosdk.StreamIndexServiceQuarantine
+	0,  // 20: kaikosdk.StreamIndexServiceResponseV1.kaiko_status:type_name -> kaikosdk.KaikoStatus
+	21, // [21:21] is the sub-list for method output_type
+	21, // [21:21] is the sub-list for method input_type
+	21, // [21:21] is the sub-list for extension type_name
+	21, // [21:21] is the sub-list for extension extendee
+	0,  // [0:21] is the sub-list for field type_name
 }
 
 func init() { file_sdk_stream_index_v1_response_proto_init() }
@@ -833,19 +1047,20 @@ func file_sdk_stream_index_v1_response_proto_init() {
 	}
 	file_sdk_stream_index_v1_commodity_proto_init()
 	file_sdk_stream_index_v1_response_proto_msgTypes[6].OneofWrappers = []any{}
-	file_sdk_stream_index_v1_response_proto_msgTypes[7].OneofWrappers = []any{}
+	file_sdk_stream_index_v1_response_proto_msgTypes[8].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_sdk_stream_index_v1_response_proto_rawDesc), len(file_sdk_stream_index_v1_response_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   8,
+			NumEnums:      2,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
 		GoTypes:           file_sdk_stream_index_v1_response_proto_goTypes,
 		DependencyIndexes: file_sdk_stream_index_v1_response_proto_depIdxs,
+		EnumInfos:         file_sdk_stream_index_v1_response_proto_enumTypes,
 		MessageInfos:      file_sdk_stream_index_v1_response_proto_msgTypes,
 	}.Build()
 	File_sdk_stream_index_v1_response_proto = out.File

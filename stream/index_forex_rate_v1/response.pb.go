@@ -269,7 +269,13 @@ type StreamIndexForexRateServiceResponseV1 struct {
 	// TSEvent
 	TsEvent *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=ts_event,json=tsEvent,proto3" json:"ts_event,omitempty"`
 	// Detail property.
-	Detail        *StreamForexIndexServiceResponseDetail `protobuf:"bytes,7,opt,name=detail,proto3" json:"detail,omitempty"`
+	Detail *StreamForexIndexServiceResponseDetail `protobuf:"bytes,7,opt,name=detail,proto3" json:"detail,omitempty"`
+	// Whether Kaiko publishes the price: OPEN, or HALTED when the underlying or the
+	// conversion rate is halted (no price, see quarantine).
+	KaikoStatus index_v1.KaikoStatus `protobuf:"varint,8,opt,name=kaiko_status,json=kaikoStatus,proto3,enum=kaikosdk.KaikoStatus" json:"kaiko_status,omitempty"`
+	// Why the price is withheld, set only when kaiko_status is HALTED. since is the
+	// underlying's halt start, unset when the conversion rate is the halted one.
+	Quarantine    *index_v1.StreamIndexServiceQuarantine `protobuf:"bytes,9,opt,name=quarantine,proto3" json:"quarantine,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -353,11 +359,25 @@ func (x *StreamIndexForexRateServiceResponseV1) GetDetail() *StreamForexIndexSer
 	return nil
 }
 
+func (x *StreamIndexForexRateServiceResponseV1) GetKaikoStatus() index_v1.KaikoStatus {
+	if x != nil {
+		return x.KaikoStatus
+	}
+	return index_v1.KaikoStatus(0)
+}
+
+func (x *StreamIndexForexRateServiceResponseV1) GetQuarantine() *index_v1.StreamIndexServiceQuarantine {
+	if x != nil {
+		return x.Quarantine
+	}
+	return nil
+}
+
 var File_sdk_stream_index_forex_rate_v1_response_proto protoreflect.FileDescriptor
 
 const file_sdk_stream_index_forex_rate_v1_response_proto_rawDesc = "" +
 	"\n" +
-	"-sdk/stream/index_forex_rate_v1/response.proto\x12\bkaikosdk\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1csdk/core/data_interval.proto\x1a#sdk/stream/index_v1/commodity.proto\"c\n" +
+	"-sdk/stream/index_forex_rate_v1/response.proto\x12\bkaikosdk\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1csdk/core/data_interval.proto\x1a#sdk/stream/index_v1/commodity.proto\x1a\"sdk/stream/index_v1/response.proto\"c\n" +
 	"\x16StreamForexIndexPublic\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x125\n" +
 	"\bts_event\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\atsEvent\"y\n" +
@@ -374,7 +394,7 @@ const file_sdk_stream_index_forex_rate_v1_response_proto_rawDesc = "" +
 	"\n" +
 	"underlying\x18\x01 \x01(\v2 .kaikosdk.StreamForexIndexPublicR\n" +
 	"underlying\x128\n" +
-	"\x06fxrate\x18\x02 \x01(\v2 .kaikosdk.StreamForexIndexPublicR\x06fxrate\"\xa1\x03\n" +
+	"\x06fxrate\x18\x02 \x01(\v2 .kaikosdk.StreamForexIndexPublicR\x06fxrate\"\xa3\x04\n" +
 	"%StreamIndexForexRateServiceResponseV1\x12\x1d\n" +
 	"\n" +
 	"index_code\x18\x01 \x01(\tR\tindexCode\x12<\n" +
@@ -383,7 +403,11 @@ const file_sdk_stream_index_forex_rate_v1_response_proto_rawDesc = "" +
 	"\vcomposition\x18\x04 \x01(\v2/.kaikosdk.StreamForexIndexServiceResponsePublicR\vcomposition\x12\x14\n" +
 	"\x05price\x18\x05 \x01(\x01R\x05price\x125\n" +
 	"\bts_event\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\atsEvent\x12G\n" +
-	"\x06detail\x18\a \x01(\v2/.kaikosdk.StreamForexIndexServiceResponseDetailR\x06detailB\xa1\x01\n" +
+	"\x06detail\x18\a \x01(\v2/.kaikosdk.StreamForexIndexServiceResponseDetailR\x06detail\x128\n" +
+	"\fkaiko_status\x18\b \x01(\x0e2\x15.kaikosdk.KaikoStatusR\vkaikoStatus\x12F\n" +
+	"\n" +
+	"quarantine\x18\t \x01(\v2&.kaikosdk.StreamIndexServiceQuarantineR\n" +
+	"quarantineB\xa1\x01\n" +
 	"(com.kaiko.sdk.stream.index_forex_rate_v1P\x01ZPgithub.com/kaikodata/kaiko-go-sdk/stream/index_forex_rate_v1;index_forex_rate_v1\xaa\x02 KaikoSdk.Stream.IndexForexRateV1b\x06proto3"
 
 var (
@@ -408,6 +432,8 @@ var file_sdk_stream_index_forex_rate_v1_response_proto_goTypes = []any{
 	(*timestamppb.Timestamp)(nil),                 // 5: google.protobuf.Timestamp
 	(index_v1.StreamIndexCommodity)(0),            // 6: kaikosdk.StreamIndexCommodity
 	(*core.DataInterval)(nil),                     // 7: kaikosdk.DataInterval
+	(index_v1.KaikoStatus)(0),                     // 8: kaikosdk.KaikoStatus
+	(*index_v1.StreamIndexServiceQuarantine)(nil), // 9: kaikosdk.StreamIndexServiceQuarantine
 }
 var file_sdk_stream_index_forex_rate_v1_response_proto_depIdxs = []int32{
 	5,  // 0: kaikosdk.StreamForexIndexPublic.ts_event:type_name -> google.protobuf.Timestamp
@@ -421,11 +447,13 @@ var file_sdk_stream_index_forex_rate_v1_response_proto_depIdxs = []int32{
 	3,  // 8: kaikosdk.StreamIndexForexRateServiceResponseV1.composition:type_name -> kaikosdk.StreamForexIndexServiceResponsePublic
 	5,  // 9: kaikosdk.StreamIndexForexRateServiceResponseV1.ts_event:type_name -> google.protobuf.Timestamp
 	2,  // 10: kaikosdk.StreamIndexForexRateServiceResponseV1.detail:type_name -> kaikosdk.StreamForexIndexServiceResponseDetail
-	11, // [11:11] is the sub-list for method output_type
-	11, // [11:11] is the sub-list for method input_type
-	11, // [11:11] is the sub-list for extension type_name
-	11, // [11:11] is the sub-list for extension extendee
-	0,  // [0:11] is the sub-list for field type_name
+	8,  // 11: kaikosdk.StreamIndexForexRateServiceResponseV1.kaiko_status:type_name -> kaikosdk.KaikoStatus
+	9,  // 12: kaikosdk.StreamIndexForexRateServiceResponseV1.quarantine:type_name -> kaikosdk.StreamIndexServiceQuarantine
+	13, // [13:13] is the sub-list for method output_type
+	13, // [13:13] is the sub-list for method input_type
+	13, // [13:13] is the sub-list for extension type_name
+	13, // [13:13] is the sub-list for extension extendee
+	0,  // [0:13] is the sub-list for field type_name
 }
 
 func init() { file_sdk_stream_index_forex_rate_v1_response_proto_init() }

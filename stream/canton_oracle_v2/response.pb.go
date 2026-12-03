@@ -132,15 +132,14 @@ func (x *StreamCantonOracleServiceResponseV2) GetVerifierContract() *VerifierCon
 // when paid) whose key signed a V2 payload, and carries its explicit-disclosure blob. The subscriber
 // passes these through unmodified when exercising the verifier on-ledger. Field names are camelCase to
 // mirror the on-ledger disclosed-contract literal.
-// protolint:disable FIELD_NAMES_LOWER_SNAKE_CASE
 type VerifierContract struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// templateId is the fully-qualified Daml template id of the verifier contract.
-	TemplateId string `protobuf:"bytes,1,opt,name=templateId,proto3" json:"templateId,omitempty"`
+	TemplateId string `protobuf:"bytes,1,opt,name=templateId,proto3" json:"templateId,omitempty"` // protolint:disable:this FIELD_NAMES_LOWER_SNAKE_CASE
 	// contractId is the ledger contract id of the verifier contract.
-	ContractId string `protobuf:"bytes,2,opt,name=contractId,proto3" json:"contractId,omitempty"`
+	ContractId string `protobuf:"bytes,2,opt,name=contractId,proto3" json:"contractId,omitempty"` // protolint:disable:this FIELD_NAMES_LOWER_SNAKE_CASE
 	// createdEventBlob is the opaque explicit-disclosure blob (base64) for the verifier contract.
-	CreatedEventBlob string `protobuf:"bytes,3,opt,name=createdEventBlob,proto3" json:"createdEventBlob,omitempty"`
+	CreatedEventBlob string `protobuf:"bytes,3,opt,name=createdEventBlob,proto3" json:"createdEventBlob,omitempty"` // protolint:disable:this FIELD_NAMES_LOWER_SNAKE_CASE
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -205,16 +204,14 @@ func (x *VerifierContract) GetCreatedEventBlob() string {
 // differently and simply fails to verify. `VerifyAndPay` rebuilds the map from these fields with
 // the standard's own encoder before checking anything, so the signature still covers the tagged
 // form while a client submits the flat one.
-// protolint:disable FIELD_NAMES_LOWER_SNAKE_CASE
-// protolint:disable FIELD_NAMES_EXCLUDE_PREPOSITIONS
 type SignedPayloadV2 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// publishedAt is when the oracle produced this payload, as an ISO-8601 UTC timestamp with microsecond
 	// precision (e.g. "2026-07-04T13:41:50.852000Z"), injected as a DAML Time.
-	PublishedAt string `protobuf:"bytes,1,opt,name=publishedAt,proto3" json:"publishedAt,omitempty"`
+	PublishedAt string `protobuf:"bytes,1,opt,name=publishedAt,proto3" json:"publishedAt,omitempty"` // protolint:disable:this FIELD_NAMES_LOWER_SNAKE_CASE
 	// expiresAt is the validity deadline, as an ISO-8601 UTC timestamp with microsecond precision (e.g.
 	// "2026-07-04T13:41:50.852000Z"), injected as a DAML Time; Verify rejects a payload strictly later.
-	ExpiresAt string `protobuf:"bytes,2,opt,name=expiresAt,proto3" json:"expiresAt,omitempty"`
+	ExpiresAt string `protobuf:"bytes,2,opt,name=expiresAt,proto3" json:"expiresAt,omitempty"` // protolint:disable:this FIELD_NAMES_LOWER_SNAKE_CASE
 	// cost is the per-call price. Unset means the unpriced (free) case (cost = None), signed with the
 	// "v2-datapoint-hash" codec; when set the payload is signed with the "v2-paid-quote-hash" codec.
 	Cost *CostV2 `protobuf:"bytes,3,opt,name=cost,proto3,oneof" json:"cost,omitempty"`
@@ -226,16 +223,16 @@ type SignedPayloadV2 struct {
 	// (DataStandard.Codecs.Quote.quoteSchemaVersion). Carried rather than assumed, because it is
 	// inside the signed hash — re-labelling an authentic quote breaks verification rather than
 	// succeeding quietly.
-	SchemaVersion string `protobuf:"bytes,5,opt,name=schemaVersion,proto3" json:"schemaVersion,omitempty"`
+	SchemaVersion string `protobuf:"bytes,5,opt,name=schemaVersion,proto3" json:"schemaVersion,omitempty"` // protolint:disable:this FIELD_NAMES_LOWER_SNAKE_CASE
 	// feedId is the stable feed identifier; MUST equal the requested feed id.
-	FeedId string `protobuf:"bytes,6,opt,name=feedId,proto3" json:"feedId,omitempty"`
+	FeedId string `protobuf:"bytes,6,opt,name=feedId,proto3" json:"feedId,omitempty"` // protolint:disable:this FIELD_NAMES_LOWER_SNAKE_CASE
 	// price is the decimal price, string-encoded to preserve precision. It is the Daml `show` form
 	// (shortest exact, at least one fractional digit), which is also how a Daml `Decimal` decodes
 	// from JSON, so the field is submitted verbatim.
 	Price string `protobuf:"bytes,7,opt,name=price,proto3" json:"price,omitempty"`
 	// priceTime is when the producer observed the quote, as an ISO-8601 UTC timestamp with
 	// microsecond precision (e.g. "2026-07-04T13:41:50.852000Z"), injected as a DAML Time.
-	PriceTime     string `protobuf:"bytes,8,opt,name=priceTime,proto3" json:"priceTime,omitempty"`
+	PriceTime     string `protobuf:"bytes,8,opt,name=priceTime,proto3" json:"priceTime,omitempty"` // protolint:disable:this FIELD_NAMES_LOWER_SNAKE_CASE
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
