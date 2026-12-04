@@ -21,15 +21,16 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// StreamDerivativesInstrumentCommodityKindV1 allows selecting kind of commodity update wanted.
+// StreamDerivativesInstrumentCommodityKindV1 is a family of derivatives metrics: price metrics
+// or risk metrics.
 type StreamDerivativesInstrumentCommodityKindV1 int32
 
 const (
-	// Unknown kind.
+	// Not a family: requesting it selects nothing.
 	StreamDerivativesInstrumentCommodityKindV1_SDICK_UNKNOWN StreamDerivativesInstrumentCommodityKindV1 = 0
-	// SDICK_PRICE commodity.
+	// Price metrics: "price", "mark_price", "index_price" and "underlying_price".
 	StreamDerivativesInstrumentCommodityKindV1_SDICK_PRICE StreamDerivativesInstrumentCommodityKindV1 = 1
-	// SDICK_RISK commodity.
+	// Risk metrics: every other metric, for example "open_interest", "funding_rate", "mark_iv", "delta".
 	StreamDerivativesInstrumentCommodityKindV1_SDICK_RISK StreamDerivativesInstrumentCommodityKindV1 = 2
 )
 

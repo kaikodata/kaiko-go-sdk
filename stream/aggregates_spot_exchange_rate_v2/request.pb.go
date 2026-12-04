@@ -23,18 +23,22 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// StreamAggregatesSpotExchangeRateV2RequestV1
+// StreamAggregatesSpotExchangeRateV2RequestV1 selects the asset pair, the window and
+// the update frequency of the spot exchange rate stream.
 type StreamAggregatesSpotExchangeRateV2RequestV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// base/quote assets.
+	// Pair to price, as Kaiko asset codes, for example base "btc" and quote "usd".
 	Assets *core.Assets `protobuf:"bytes,1,opt,name=assets,proto3" json:"assets,omitempty"`
-	// Sliding Window duration (duration string, ex: 1m).
+	// Length of the sliding window of trades each rate is computed from. Required, one of 1s, 2s,
+	// 3s, 4s, 5s, 10s, 15s, 30s, 1m, 2m, 3m, 4m or 5m; any other value, or none, fails with
+	// INVALID_ARGUMENT.
 	Window *durationpb.Duration `protobuf:"bytes,2,opt,name=window,proto3" json:"window,omitempty"`
-	// list of exchange code to include.
+	// Exchange codes to compute the rate from, for example ["cbse", "krkn"].
 	IncludeExchanges []string `protobuf:"bytes,3,rep,name=include_exchanges,json=includeExchanges,proto3" json:"include_exchanges,omitempty"`
-	// list of exchange code to exclude.
+	// Exchange codes to leave out of the computation, for example ["binc"].
 	ExcludeExchanges []string `protobuf:"bytes,4,rep,name=exclude_exchanges,json=excludeExchanges,proto3" json:"exclude_exchanges,omitempty"`
-	// Update frequency (duration string, ex: 1m).
+	// How often a new rate is sent. One of 1s, 2s, 3s, 4s, 5s, 10s, 15s, 30s or 1m; defaults to
+	// 1s when unset. Any other value fails with INVALID_ARGUMENT.
 	UpdateFrequency *durationpb.Duration `protobuf:"bytes,5,opt,name=update_frequency,json=updateFrequency,proto3" json:"update_frequency,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache

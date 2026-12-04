@@ -28,12 +28,13 @@ const (
 // and uncrossed, as of one effective time.
 //
 // It is the auditable input to an order-book-based index: a published index
-// value can be reproduced from the tick it was computed on.
+// value (StreamIndexOBRateResponseV1) can be reproduced from the tick it was
+// computed on.
 //
-// Levels reuse the Order message of the per-exchange L2 stream, so a consumer
-// of that stream needs no new level type. The difference is in what a level
-// means: here the amount is the sum across every contributing exchange at that
-// price, so per-exchange attribution is deliberately not preserved.
+// Levels reuse the Order message of the per-exchange L2 stream. The difference
+// is in what a level means: here the amount is the sum across every
+// contributing exchange at that price, so it does not say which exchange
+// contributed what.
 type StreamIndexAggregatedOBResponseV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Name of the consolidated feed, as configured, for example "BTCUSD_1".
@@ -47,8 +48,8 @@ type StreamIndexAggregatedOBResponseV1 struct {
 	//
 	// These are the exchanges that actually contributed, not the exchanges the
 	// feed is configured with (exchange_list): one that was stale, absent or
-	// disregarded at this effective time is not listed. That is what makes a
-	// tick reproducible. Named exchanges until IND-2914; same field number.
+	// left out at this effective time is not listed. Formerly named `exchanges`,
+	// on the same field number.
 	ContributingExchanges []string `protobuf:"bytes,4,rep,name=contributing_exchanges,json=contributingExchanges,proto3" json:"contributing_exchanges,omitempty"`
 	// Ask levels, ascending by price, after capping and uncrossing.
 	//
@@ -72,40 +73,37 @@ type StreamIndexAggregatedOBResponseV1 struct {
 	// crossed book, which is expected for a raw, non-index feed.
 	Uncrossed bool `protobuf:"varint,9,opt,name=uncrossed,proto3" json:"uncrossed,omitempty"`
 	// Effective time: the instant at which each constituent exchange's book was
-	// snapshotted. Event generation timestamp (event created by Kaiko), after
-	// normalization.
+	// taken. An order-book rate names the tick it was computed on by this time
+	// (its ob_timestamp).
 	TsEvent *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=ts_event,json=tsEvent,proto3" json:"ts_event,omitempty"`
-	// Sequence ID for event. Sortable in lexicographic order.
+	// Kaiko's identifier for this message; it sorts as a plain string (lexicographic order).
 	SequenceId string `protobuf:"bytes,11,opt,name=sequence_id,json=sequenceId,proto3" json:"sequence_id,omitempty"`
 	// The price band the published book was bounded to, as a fraction of the mid
 	// price: 0.1 means levels within +/-10% of mid. Absent when the whole book
 	// was published.
 	//
-	// Published so that a consumer can tell a deliberately bounded book from a
-	// genuinely thin market. Without it the truncation would be invisible, and
-	// anything computed from the book beyond this band would be silently wrong.
+	// It tells a deliberately bounded book from a genuinely thin market: nothing
+	// computed from the book is valid beyond this band.
 	MaxDepthPct *float64 `protobuf:"fixed64,12,opt,name=max_depth_pct,json=maxDepthPct,proto3,oneof" json:"max_depth_pct,omitempty"`
 	// Whether this event carries the complete book or only what changed.
 	//
-	// Always SNAPSHOT on the live stream: a subscriber wants a book it can use
-	// on arrival rather than one it must accumulate. On the replay stream,
-	// SNAPSHOT periodically and UPDATE in between, because only about 2.65% of
-	// levels change between consecutive 200ms ticks and storing whole books
-	// costs about a hundred times more for the same information. An UPDATE is
-	// meaningful only when applied in sequence to the SNAPSHOT preceding it.
+	// Always SNAPSHOT on the live stream: every message is a whole book, usable
+	// on arrival. On the replay stream, SNAPSHOT periodically and UPDATE in
+	// between; an UPDATE is meaningful only when applied in sequence to the
+	// SNAPSHOT preceding it. The replay starts each feed at the SNAPSHOT
+	// preceding the requested start_time, so it can be rebuilt on its own.
 	//
-	// The enum is the per-exchange L2 stream's, reused rather than redefined:
-	// the meaning is identical, and a consumer of both streams needs one type.
+	// The enum is the per-exchange L2 stream's, with the same meaning.
 	UpdateType orderbookl2_v1.StreamOrderBookL2UpdateType `protobuf:"varint,13,opt,name=update_type,json=updateType,proto3,enum=kaikosdk.StreamOrderBookL2UpdateType" json:"update_type,omitempty"`
 	// The per-exchange L2 messages each exchange book was built from at the
 	// effective time: one entry per exchange book the tick read, ascending by
 	// exchange, including books that validation then left out.
 	//
-	// The per-exchange L2 replay keeps those messages for two days under the
-	// same sequence ids, so this is what lets every step of a tick be rebuilt
-	// from the exchanges' own books: exchange checks, merge, cap, uncrossing and
-	// from there the rate. It is per-tick metadata rather than a level, so it is
-	// carried on every event, UPDATE included.
+	// Those messages can be fetched from the per-exchange L2 replay (two days of
+	// history) under the same sequence ids, so every step of a tick can be
+	// rebuilt from the exchanges' own books: exchange checks, merge, cap,
+	// uncrossing and from there the rate. Carried on every event, UPDATE
+	// included.
 	Sources []*ExchangeBookSource `protobuf:"bytes,14,rep,name=sources,proto3" json:"sources,omitempty"`
 	// Dynamic volume-grid spacing s_T for this tick, in base units: CME CF Real
 	// Time Indices Methodology Guide §4.1.4, computed from the uncapped merged
@@ -115,7 +113,7 @@ type StreamIndexAggregatedOBResponseV1 struct {
 	// Per-tick metadata like sources, so it is carried on every event.
 	Spacing *float64 `protobuf:"fixed64,15,opt,name=spacing,proto3,oneof" json:"spacing,omitempty"`
 	// Exchange codes the feed is configured with, ascending, whether or not they
-	// contributed to this tick (IND-2914). An exchange listed here and not in
+	// contributed to this tick. An exchange listed here and not in
 	// contributing_exchanges was stale, empty or left out by the exchange
 	// checks at this effective time. Per-tick metadata, carried on every event.
 	ExchangeList  []string `protobuf:"bytes,16,rep,name=exchange_list,json=exchangeList,proto3" json:"exchange_list,omitempty"` // protolint:disable:this REPEATED_FIELD_NAMES_PLURALIZED
@@ -278,8 +276,8 @@ type ExchangeBookSource struct {
 	// on.
 	SnapshotSequenceId string `protobuf:"bytes,2,opt,name=snapshot_sequence_id,json=snapshotSequenceId,proto3" json:"snapshot_sequence_id,omitempty"`
 	// sequence_id of the last StreamOrderBookL2ResponseV1 processed for this
-	// book, whether it changed the book or the ordering guard discarded it. A
-	// rebuild applies every message up to and including this one.
+	// book, whether or not it changed the book. A rebuild applies every message
+	// up to and including this one.
 	LastSequenceId string `protobuf:"bytes,3,opt,name=last_sequence_id,json=lastSequenceId,proto3" json:"last_sequence_id,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache

@@ -22,32 +22,37 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// StreamAggregatesOHLCVResponseV1
+// StreamAggregatesOHLCVResponseV1 is one OHLCV candle (open, high, low, close, volume) of one
+// instrument, built from its trades over one interval. The candle is sent again each time new
+// trades change it, so one interval gives several messages with the same uid: the last one is
+// the final candle. No candle is sent for an interval without trades.
+// Prices and volume are decimal numbers carried as strings, for example "64123.5".
 type StreamAggregatesOHLCVResponseV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Aggregate (interval).
+	// Candle interval, as requested, for example "1m".
 	Aggregate string `protobuf:"bytes,1,opt,name=aggregate,proto3" json:"aggregate,omitempty"`
-	// Instrument class.
+	// Instrument class, for example "spot".
 	Class string `protobuf:"bytes,2,opt,name=class,proto3" json:"class,omitempty"`
-	// Close value of OHLCV.
+	// Price of the last trade in the candle so far, in the quote asset (USD for btc-usd).
 	Close string `protobuf:"bytes,3,opt,name=close,proto3" json:"close,omitempty"`
-	// Instrument exchange.
+	// Instrument exchange code, for example "cbse" (Coinbase).
 	Exchange string `protobuf:"bytes,4,opt,name=exchange,proto3" json:"exchange,omitempty"`
-	// High value of OHLCV.
+	// Highest trade price in the candle so far, in the quote asset.
 	High string `protobuf:"bytes,5,opt,name=high,proto3" json:"high,omitempty"`
-	// Low value of OHLCV.
+	// Lowest trade price in the candle so far, in the quote asset.
 	Low string `protobuf:"bytes,6,opt,name=low,proto3" json:"low,omitempty"`
-	// Open value of OHLCV.
+	// Price of the first trade in the candle, in the quote asset.
 	Open string `protobuf:"bytes,7,opt,name=open,proto3" json:"open,omitempty"`
-	// Sequence ID for event. Sortable in lexicographic order.
+	// Not filled on this stream: always empty.
 	SequenceId string `protobuf:"bytes,8,opt,name=sequence_id,json=sequenceId,proto3" json:"sequence_id,omitempty"`
-	// Instrument code.
+	// Instrument code, for example "btc-usd".
 	Code string `protobuf:"bytes,9,opt,name=code,proto3" json:"code,omitempty"`
-	// Timestamp of event.
+	// When Kaiko computed this version of the candle.
 	Timestamp *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=timestamp,proto3" json:"timestamp,omitempty"`
-	// UID is timestamp truncated to interval of OHLCV.
+	// Start of the candle's interval, in UTC and RFC 3339 format, for example "2024-05-01T12:34:00Z".
+	// Identifies the candle: later messages with the same uid replace earlier ones.
 	Uid string `protobuf:"bytes,11,opt,name=uid,proto3" json:"uid,omitempty"`
-	// Volume of OHLCV.
+	// Quantity traded in the candle so far, in the base asset (BTC for btc-usd).
 	Volume        string `protobuf:"bytes,12,opt,name=volume,proto3" json:"volume,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

@@ -21,11 +21,11 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// StreamComputeIndexServiceRequestV1 is the request for a compute-index live stream.
+// StreamComputeIndexServiceRequestV1 is the request for a compute-index stream. No service of
+// this SDK takes it yet: the SDK gateway does not stream compute indices.
 type StreamComputeIndexServiceRequestV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Index code(s) to subscribe to, for example "KK_CMP_H100_ST". Comma-separated
-	// list for multiple codes, or "*" for all codes the caller is permitted.
+	// Index code to stream, for example "KK_CMP_H100_ST".
 	IndexCode     string `protobuf:"bytes,1,opt,name=index_code,json=indexCode,proto3" json:"index_code,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

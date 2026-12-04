@@ -25,15 +25,15 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// Position is the position of the indice
+// StreamExoticIndicesPosition is the side a constituent takes in an exotic index.
 type StreamExoticIndicesPosition int32
 
 const (
-	// Position unknown.
+	// Not set.
 	StreamExoticIndicesPosition_SEIP_POSITION_UNKNOWN StreamExoticIndicesPosition = 0
-	// Long position.
+	// Long: the constituent's contribution is added to the index.
 	StreamExoticIndicesPosition_SEIP_LONG StreamExoticIndicesPosition = 1
-	// Short position.
+	// Short: the constituent's contribution is subtracted from the index.
 	StreamExoticIndicesPosition_SEIP_SHORT StreamExoticIndicesPosition = 2
 )
 
@@ -78,18 +78,18 @@ func (StreamExoticIndicesPosition) EnumDescriptor() ([]byte, []int) {
 	return file_sdk_stream_exotic_indices_v1_response_proto_rawDescGZIP(), []int{0}
 }
 
-// StreamExoticIndicesServiceResponseComposition is the composition used to compute the index.
+// StreamExoticIndicesServiceResponseComposition describes one constituent of an exotic index.
 type StreamExoticIndicesServiceResponseComposition struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Underlying rate of the indices.
+	// Code of the constituent, a Kaiko rate or index, for example "KK_RR_BTCUSD".
 	UnderlyingInstrument string `protobuf:"bytes,1,opt,name=underlying_instrument,json=underlyingInstrument,proto3" json:"underlying_instrument,omitempty"`
-	// Base.
+	// Base asset of the constituent.
 	Base string `protobuf:"bytes,2,opt,name=base,proto3" json:"base,omitempty"`
-	// Quote.
+	// Quote asset of the constituent.
 	Quote string `protobuf:"bytes,3,opt,name=quote,proto3" json:"quote,omitempty"`
-	// Currency conversion.
+	// Currency conversion applied to the constituent; currently always "none".
 	CurrencyConversion string `protobuf:"bytes,6,opt,name=currency_conversion,json=currencyConversion,proto3" json:"currency_conversion,omitempty"`
-	// Timestamp (tick) of underlying rate ts.
+	// Time of the constituent's value used for this index value.
 	TsEvent       *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=ts_event,json=tsEvent,proto3" json:"ts_event,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -160,20 +160,22 @@ func (x *StreamExoticIndicesServiceResponseComposition) GetTsEvent() *timestampp
 	return nil
 }
 
-// StreamExoticIndicesServiceResponsePair is the pair information for the rates used
+// StreamExoticIndicesServiceResponsePair is one constituent's value and the factors it enters the index
+// with. Its contribution is underlying_price * weighting_factor * capping_factor *
+// currency_conversion_factor.
 type StreamExoticIndicesServiceResponsePair struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Underlying instrument of the indices.
+	// Code of the constituent, as in StreamExoticIndicesServiceResponseComposition.
 	UnderlyingInstrument string `protobuf:"bytes,1,opt,name=underlying_instrument,json=underlyingInstrument,proto3" json:"underlying_instrument,omitempty"`
-	// Underlying price of the instrument.
+	// The constituent's value used; 0 when Kaiko had no value for it.
 	UnderlyingPrice *wrapperspb.DoubleValue `protobuf:"bytes,2,opt,name=underlying_price,json=underlyingPrice,proto3" json:"underlying_price,omitempty"`
-	// Weighting factor of the instrument.
+	// Weighting factor of the constituent.
 	WeightingFactor float64 `protobuf:"fixed64,3,opt,name=weighting_factor,json=weightingFactor,proto3" json:"weighting_factor,omitempty"`
-	// Capping factor of the instrument.
+	// Capping factor of the constituent.
 	CappingFactor float64 `protobuf:"fixed64,4,opt,name=capping_factor,json=cappingFactor,proto3" json:"capping_factor,omitempty"`
-	// Currency conversion factor of the instrument.
+	// Currency conversion factor of the constituent.
 	CurrencyConversionFactor float64 `protobuf:"fixed64,5,opt,name=currency_conversion_factor,json=currencyConversionFactor,proto3" json:"currency_conversion_factor,omitempty"`
-	// Position of the instrument.
+	// Whether the contribution is added (long) or subtracted (short).
 	Position      StreamExoticIndicesPosition `protobuf:"varint,6,opt,name=position,proto3,enum=kaikosdk.StreamExoticIndicesPosition" json:"position,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -251,14 +253,17 @@ func (x *StreamExoticIndicesServiceResponsePair) GetPosition() StreamExoticIndic
 	return StreamExoticIndicesPosition_SEIP_POSITION_UNKNOWN
 }
 
-// StreamExoticIndicesServiceResponsePrices is the prices informations on the pair used
+// StreamExoticIndicesServiceResponsePrices is an exotic index value and the constituents it is
+// computed from.
 type StreamExoticIndicesServiceResponsePrices struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Index value.
+	// The index value: (sum of the long contributions - sum of the short contributions) / divisor,
+	// and 0 when that is negative.
 	IndexValue float64 `protobuf:"fixed64,1,opt,name=index_value,json=indexValue,proto3" json:"index_value,omitempty"`
-	// Divisor.
+	// Divisor the summed contributions are divided by.
 	Divisor float64 `protobuf:"fixed64,2,opt,name=divisor,proto3" json:"divisor,omitempty"`
-	// StreamExoticIndicesServiceResponsePair is the pair information.
+	// Every constituent, sorted by underlying_instrument. Empty when the API key has no access to
+	// index sources.
 	Pairs         []*StreamExoticIndicesServiceResponsePair `protobuf:"bytes,3,rep,name=pairs,proto3" json:"pairs,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -315,24 +320,25 @@ func (x *StreamExoticIndicesServiceResponsePrices) GetPairs() []*StreamExoticInd
 	return nil
 }
 
-// StreamIndexServiceResponseV1 is the response for the exotic indices.
+// StreamExoticIndicesServiceResponseV1 is one published value of an exotic index: a weighted
+// combination of other Kaiko rates and indices, each held long or short.
 type StreamExoticIndicesServiceResponseV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Event type.
+	// Publication this value belongs to: real-time or daily fixing.
 	Commodity index_v1.StreamIndexCommodity `protobuf:"varint,1,opt,name=commodity,proto3,enum=kaikosdk.StreamIndexCommodity" json:"commodity,omitempty"`
 	// Index code.
 	IndexCode string `protobuf:"bytes,2,opt,name=index_code,json=indexCode,proto3" json:"index_code,omitempty"`
-	// Data interval.
+	// The period this value was computed for.
 	Interval *core.DataInterval `protobuf:"bytes,3,opt,name=interval,proto3" json:"interval,omitempty"`
-	// Quote.
+	// Quote currency of the index value; currently always "usd".
 	MainQuote string `protobuf:"bytes,4,opt,name=main_quote,json=mainQuote,proto3" json:"main_quote,omitempty"`
-	// List of indices compositions.
+	// Every constituent, sorted by underlying_instrument.
 	Compositions []*StreamExoticIndicesServiceResponseComposition `protobuf:"bytes,5,rep,name=compositions,proto3" json:"compositions,omitempty"`
-	// Price of the indice.
+	// The index value, and its constituents' values and factors.
 	Price *StreamExoticIndicesServiceResponsePrices `protobuf:"bytes,6,opt,name=price,proto3" json:"price,omitempty"`
 	// Event generation timestamp (event created by Kaiko).
 	TsEvent *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=ts_event,json=tsEvent,proto3" json:"ts_event,omitempty"`
-	// Timestamp of computation.
+	// When Kaiko computed this value.
 	TsCompute     *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=ts_compute,json=tsCompute,proto3" json:"ts_compute,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

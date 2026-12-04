@@ -24,12 +24,13 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// StreamForexIndexPublic is public property involved in computation.
+// StreamForexIndexPublic names one input of the converted rate and when it was published.
 type StreamForexIndexPublic struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Name.
+	// Code of the input: the underlying rate's index code, or the conversion rate's code.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// TSEvent.
+	// When Kaiko published the input's value used. Unset for a conversion rate whose time is
+	// unknown (possible only when kaiko_status is HALTED).
 	TsEvent       *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=ts_event,json=tsEvent,proto3" json:"ts_event,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -79,14 +80,16 @@ func (x *StreamForexIndexPublic) GetTsEvent() *timestamppb.Timestamp {
 	return nil
 }
 
-// StreamForexIndexDetail is detail property involved in computation.
+// StreamForexIndexDetail is one input of the converted rate, with its value.
 type StreamForexIndexDetail struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Name.
+	// Code of the input: the underlying rate's index code, or the conversion rate's code.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// Price
+	// The input's value used: the underlying rate's price, or the conversion rate. 0 when
+	// unknown, for example for a halted conversion rate.
 	Price float64 `protobuf:"fixed64,2,opt,name=price,proto3" json:"price,omitempty"`
-	// TSEvent.
+	// When Kaiko published the input's value used. Unset for a conversion rate whose time is
+	// unknown (possible only when kaiko_status is HALTED).
 	TsEvent       *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=ts_event,json=tsEvent,proto3" json:"ts_event,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -143,12 +146,13 @@ func (x *StreamForexIndexDetail) GetTsEvent() *timestamppb.Timestamp {
 	return nil
 }
 
-// StreamForexIndexServiceResponseDetail is detail property involved in computation.
+// StreamForexIndexServiceResponseDetail gives the two inputs of the converted rate with
+// their values.
 type StreamForexIndexServiceResponseDetail struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Underlying.
+	// The underlying rate, for example "KK_BRR_BTCUSD", and its price in its quote asset.
 	Underlying *StreamForexIndexDetail `protobuf:"bytes,1,opt,name=underlying,proto3" json:"underlying,omitempty"`
-	// FxRate.
+	// The conversion rate, for example "EUR/USD", and its value.
 	Fxrate        *StreamForexIndexDetail `protobuf:"bytes,2,opt,name=fxrate,proto3" json:"fxrate,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -198,12 +202,13 @@ func (x *StreamForexIndexServiceResponseDetail) GetFxrate() *StreamForexIndexDet
 	return nil
 }
 
-// StreamForexIndexServiceResponsePublic is public property involved in computation.
+// StreamForexIndexServiceResponsePublic names the two inputs of the converted rate, without
+// their values.
 type StreamForexIndexServiceResponsePublic struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Underlying.
+	// The underlying rate.
 	Underlying *StreamForexIndexPublic `protobuf:"bytes,1,opt,name=underlying,proto3" json:"underlying,omitempty"`
-	// FxRate.
+	// The conversion rate.
 	Fxrate        *StreamForexIndexPublic `protobuf:"bytes,2,opt,name=fxrate,proto3" json:"fxrate,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -253,28 +258,36 @@ func (x *StreamForexIndexServiceResponsePublic) GetFxrate() *StreamForexIndexPub
 	return nil
 }
 
-// StreamIndexForexRateServiceResponseV1
+// StreamIndexForexRateServiceResponseV1 is one publication of a converted rate: an index rate's
+// price converted into another currency with a conversion rate, for example KK_BRR_BTCUSD in EUR.
+// The stream sends one message per publication of the underlying rate (each tick or fixing);
+// a tick without a price may be left out.
 type StreamIndexForexRateServiceResponseV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Index code.
+	// Code of the converted rate, for example "KK_BRR_BTCUSD_EUR".
 	IndexCode string `protobuf:"bytes,1,opt,name=index_code,json=indexCode,proto3" json:"index_code,omitempty"`
-	// Event type.
+	// Kind of publication, the underlying rate's: real-time tick or fixing.
 	Commodity index_v1.StreamIndexCommodity `protobuf:"varint,2,opt,name=commodity,proto3,enum=kaikosdk.StreamIndexCommodity" json:"commodity,omitempty"`
-	// Data interval.
+	// Calculation window of the underlying rate's publication used.
 	Interval *core.DataInterval `protobuf:"bytes,3,opt,name=interval,proto3" json:"interval,omitempty"`
-	// Coimposition of the forex rate.
+	// The underlying rate and the conversion rate used, by name.
 	Composition *StreamForexIndexServiceResponsePublic `protobuf:"bytes,4,opt,name=composition,proto3" json:"composition,omitempty"`
-	// Price.
+	// The converted price: the underlying price multiplied by the conversion rate (or divided by
+	// it, for a rate defined the other way round). 0 when published without a price: kaiko_status
+	// is HALTED, or the conversion rate has no value (for example FX markets closed at the weekend).
 	Price float64 `protobuf:"fixed64,5,opt,name=price,proto3" json:"price,omitempty"`
-	// TSEvent
+	// When Kaiko computed the converted price.
 	TsEvent *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=ts_event,json=tsEvent,proto3" json:"ts_event,omitempty"`
-	// Detail property.
+	// The underlying rate and the conversion rate used, with their values. Unset when the API key
+	// lacks access to the sources.
 	Detail *StreamForexIndexServiceResponseDetail `protobuf:"bytes,7,opt,name=detail,proto3" json:"detail,omitempty"`
 	// Whether Kaiko publishes the price: OPEN, or HALTED when the underlying or the
-	// conversion rate is halted (no price, see quarantine).
+	// conversion rate is halted (no price, see quarantine). Not in use yet: currently
+	// always KAIKO_STATUS_UNKNOWN, to be read as OPEN.
 	KaikoStatus index_v1.KaikoStatus `protobuf:"varint,8,opt,name=kaiko_status,json=kaikoStatus,proto3,enum=kaikosdk.KaikoStatus" json:"kaiko_status,omitempty"`
 	// Why the price is withheld, set only when kaiko_status is HALTED. since is the
-	// underlying's halt start, unset when the conversion rate is the halted one.
+	// underlying's halt start, unset when the conversion rate is the halted one. Not in use
+	// yet: currently always unset.
 	Quarantine    *index_v1.StreamIndexServiceQuarantine `protobuf:"bytes,9,opt,name=quarantine,proto3" json:"quarantine,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

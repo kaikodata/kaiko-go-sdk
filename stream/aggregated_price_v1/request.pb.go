@@ -22,14 +22,18 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// StreamAggregatedPriceRequestV1
+// StreamAggregatedPriceRequestV1 selects the instruments to price and whether to stream live
+// values or replay a time range.
 type StreamAggregatedPriceRequestV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Instrument class. See https://docs.kaiko.com/?python#instruments.
+	// Instrument class, for example "spot". Same syntax as InstrumentCriteria.instrument_class.
 	InstrumentClass string `protobuf:"bytes,1,opt,name=instrument_class,json=instrumentClass,proto3" json:"instrument_class,omitempty"`
-	// Instrument code. See https://docs.kaiko.com/?python#instruments.
+	// Instrument code, for example "btc-usd". Same syntax as InstrumentCriteria.code (lists and
+	// globs such as "btc-*" are allowed).
 	Code string `protobuf:"bytes,2,opt,name=code,proto3" json:"code,omitempty"`
-	// Data interval. For historical data only.
+	// Leave unset to stream live values. Set it to replay history instead: start_time and end_time
+	// are both required and start_time must not be after end_time (INVALID_ARGUMENT otherwise).
+	// The replay sends one round of values per update step from start_time, then the stream ends.
 	Interval      *core.DataInterval `protobuf:"bytes,3,opt,name=interval,proto3" json:"interval,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

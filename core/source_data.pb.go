@@ -21,16 +21,16 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// SourceData
+// SourceData is one exchange's contribution to a cross-exchange price.
 type SourceData struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Instrument exchange code, for example "cbse" (Coinbase).
 	ExchangeCode string `protobuf:"bytes,1,opt,name=exchange_code,json=exchangeCode,proto3" json:"exchange_code,omitempty"`
-	// Number of trades for the given instrument code and aggregate.
+	// Number of trades for the instrument code on this exchange over the interval.
 	Count int64 `protobuf:"varint,2,opt,name=count,proto3" json:"count,omitempty"`
-	// Price for the instrument code on the exchange and interval.
+	// Price for the instrument code on this exchange over the interval.
 	Price string `protobuf:"bytes,3,opt,name=price,proto3" json:"price,omitempty"`
-	// Volume for the instrument code on the exchange and interval.
+	// Volume traded for the instrument code on this exchange over the interval.
 	Volume        string `protobuf:"bytes,4,opt,name=volume,proto3" json:"volume,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

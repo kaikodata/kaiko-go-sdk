@@ -23,14 +23,19 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// StreamConstantDurationIndicesServiceRequestV1 is the request for the constant duration indices.
+// StreamConstantDurationIndicesServiceRequestV1 selects the constant duration indices to stream, live or replayed.
 type StreamConstantDurationIndicesServiceRequestV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Index code.
+	// Index code to stream. Required. Several codes are comma-separated
+	// ("CODE_A,CODE_B"); "*" streams every constant duration index the API key may read.
 	IndexCode string `protobuf:"bytes,1,opt,name=index_code,json=indexCode,proto3" json:"index_code,omitempty"`
-	// Enum indicating type of feed.
+	// Publications to stream: SIC_REAL_TIME, SIC_DAILY_FIXING, or both. Empty streams every
+	// publication the index has. Naming one the index does not publish fails the call, unless
+	// index_code is "*".
 	Commodities []index_v1.StreamIndexCommodity `protobuf:"varint,2,rep,packed,name=commodities,proto3,enum=kaikosdk.StreamIndexCommodity" json:"commodities,omitempty"`
-	// Data interval. For historical data only.
+	// Unset to stream live values from now on. Set to replay past values instead: start_time
+	// and end_time are both required, start_time must not be after end_time, and start_time
+	// can go back a limited time (currently 72 hours).
 	Interval      *core.DataInterval `protobuf:"bytes,3,opt,name=interval,proto3" json:"interval,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

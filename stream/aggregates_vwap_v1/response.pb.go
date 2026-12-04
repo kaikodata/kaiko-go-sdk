@@ -22,24 +22,29 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// StreamAggregatesVWAPResponseV1
+// StreamAggregatesVWAPResponseV1 is the volume-weighted average price (VWAP) of one instrument's
+// trades over one interval. It is sent again each time new trades change it, so one interval
+// gives several messages with the same uid: the last one is final. Nothing is sent for an
+// interval without trades.
 type StreamAggregatesVWAPResponseV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Aggregate (interval).
+	// Interval, as requested, for example "1m".
 	Aggregate string `protobuf:"bytes,1,opt,name=aggregate,proto3" json:"aggregate,omitempty"`
-	// Instrument class, empty when instrument not mapped.
+	// Instrument class, for example "spot".
 	Class string `protobuf:"bytes,2,opt,name=class,proto3" json:"class,omitempty"`
-	// Instrument code, empty when instrument not mapped.
+	// Instrument code, for example "btc-usd".
 	Code string `protobuf:"bytes,3,opt,name=code,proto3" json:"code,omitempty"`
-	// Instrument exchange.
+	// Instrument exchange code, for example "cbse" (Coinbase).
 	Exchange string `protobuf:"bytes,4,opt,name=exchange,proto3" json:"exchange,omitempty"`
-	// Sequence ID for event. Sortable in lexicographic order.
+	// Not filled on this stream: always empty.
 	SequenceId string `protobuf:"bytes,5,opt,name=sequence_id,json=sequenceId,proto3" json:"sequence_id,omitempty"`
-	// Price for the trade.
+	// Average trade price over the interval so far, weighted by traded quantity, in the quote
+	// asset (USD for btc-usd).
 	Price float64 `protobuf:"fixed64,6,opt,name=price,proto3" json:"price,omitempty"`
-	// Event generation timestamp (event created by Kaiko), after normalization.
+	// When Kaiko computed this value.
 	TsEvent *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=ts_event,json=tsEvent,proto3" json:"ts_event,omitempty"`
-	// UID is timestamp truncated to interval of OHLCV.
+	// Start of the interval, in UTC and RFC 3339 format, for example "2024-05-01T12:34:00Z".
+	// Identifies the interval: later messages with the same uid replace earlier ones.
 	Uid           string `protobuf:"bytes,8,opt,name=uid,proto3" json:"uid,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

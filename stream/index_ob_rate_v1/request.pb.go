@@ -22,11 +22,11 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// StreamIndexOBRateRequestV1 is the request message for the order-book-based
-// index rate stream.
+// StreamIndexOBRateRequestV1 selects the order-book-based index rates to stream live.
 type StreamIndexOBRateRequestV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Index codes to subscribe to, for example "KK_RFR_BTCUSD_OB".
+	// Index codes to stream, for example "KK_RFR_BTCUSD_OB", or "*" for every order-book rate the
+	// API key may read. At least one is required; a code is up to 128 letters, digits, '_' or '-'.
 	IndexCodes []string `protobuf:"bytes,1,rep,name=index_codes,json=indexCodes,proto3" json:"index_codes,omitempty"`
 	// Also send the calculation behind each value (the response's detail:
 	// parameters and grid points). Off by default: it is 97-99% of the message.
@@ -79,13 +79,14 @@ func (x *StreamIndexOBRateRequestV1) GetDetail() bool {
 	return false
 }
 
-// StreamIndexOBRateReplayRequestV1 is the request message for replaying the
-// order-book-based index rate stream.
+// StreamIndexOBRateReplayRequestV1 selects the order-book-based index rates to replay, and the period.
 type StreamIndexOBRateReplayRequestV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Index codes to replay, for example "KK_RFR_BTCUSD_OB".
+	// Index codes to replay, for example "KK_RFR_BTCUSD_OB". At least one is required. Name them
+	// explicitly: "*" is refused when the API key may read every code.
 	IndexCodes []string `protobuf:"bytes,1,rep,name=index_codes,json=indexCodes,proto3" json:"index_codes,omitempty"`
-	// Data interval for replay data.
+	// Period to replay. Required: start_time and end_time both set, start_time not after end_time,
+	// and start_time at most 48 hours back (current limit).
 	Interval *core.DataInterval `protobuf:"bytes,2,opt,name=interval,proto3" json:"interval,omitempty"`
 	// Also send the calculation behind each value (the response's detail:
 	// parameters and grid points). Off by default: it is 97-99% of the message.

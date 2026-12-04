@@ -22,15 +22,15 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// OrderbookSnapshotType
+// OrderbookSnapshotType is the depth of the order book snapshots. Deprecated: ignored.
 type StreamMarketUpdateRequestV1_OrderbookSnapshotType int32
 
 const (
-	// UNKNOWN means no snapshot is sent.
+	// No preference.
 	StreamMarketUpdateRequestV1_UNKNOWN StreamMarketUpdateRequestV1_OrderbookSnapshotType = 0
-	// TEN_PERCENT is ob10%.
+	// The 10% depth order book (ob10%).
 	StreamMarketUpdateRequestV1_TEN_PERCENT StreamMarketUpdateRequestV1_OrderbookSnapshotType = 1
-	// FULL is full orderbook.
+	// The whole order book.
 	StreamMarketUpdateRequestV1_FULL StreamMarketUpdateRequestV1_OrderbookSnapshotType = 2
 )
 
@@ -75,17 +75,21 @@ func (StreamMarketUpdateRequestV1_OrderbookSnapshotType) EnumDescriptor() ([]byt
 	return file_sdk_stream_market_update_v1_request_proto_rawDescGZIP(), []int{0, 0}
 }
 
-// StreamMarketUpdateRequestV1
+// StreamMarketUpdateRequestV1 selects the instruments and the kinds of market data to stream,
+// live or, with an interval, replayed from history.
 type StreamMarketUpdateRequestV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// InstrumentCriteria is instrument exchange, class and code, wildcard (*) can be used.
+	// Instruments to stream, for example exchange "cbse", class "spot", code "btc-usd".
+	// Required; wildcards and lists are allowed (see InstrumentCriteria).
 	InstrumentCriteria *core.InstrumentCriteria `protobuf:"bytes,1,opt,name=instrument_criteria,json=instrumentCriteria,proto3" json:"instrument_criteria,omitempty"`
-	// Enum indicating type of feed. If no commodity is specified, you get all commodities by default, otherwise you get only specified commodities.
+	// Kinds of market data to stream. Empty means every kind your API key has access to.
+	// A value outside the enum fails with INVALID_ARGUMENT.
 	Commodities []StreamMarketUpdateCommodity `protobuf:"varint,2,rep,packed,name=commodities,proto3,enum=kaikosdk.StreamMarketUpdateCommodity" json:"commodities,omitempty"`
-	// Data interval. For historical data only.
+	// Leave unset for the live stream. Set it to replay history instead: both start_time and end_time
+	// are required (start inclusive, end exclusive, matched on ts_collection), start must not be after
+	// end and at most 72 hours ago; otherwise the call fails with INVALID_ARGUMENT.
 	Interval *core.DataInterval `protobuf:"bytes,3,opt,name=interval,proto3" json:"interval,omitempty"`
-	// SnapshotType is the type of snapshot if commodities contains orderbook.
-	// This field is deprecated and used anymore, only full snapshot are sent.
+	// Deprecated and ignored: full order book messages always carry the whole book.
 	//
 	// Deprecated: Marked as deprecated in sdk/stream/market_update_v1/request.proto.
 	SnapshotType  StreamMarketUpdateRequestV1_OrderbookSnapshotType `protobuf:"varint,4,opt,name=snapshot_type,json=snapshotType,proto3,enum=kaikosdk.StreamMarketUpdateRequestV1_OrderbookSnapshotType" json:"snapshot_type,omitempty"`

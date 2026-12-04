@@ -21,12 +21,14 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// StreamCantonOracleServiceRequestV2 is the request message for the StreamCantonOracleServiceV2.
+// StreamCantonOracleServiceRequestV2 selects the Canton network and the oracle feeds whose signed quotes are streamed.
 type StreamCantonOracleServiceRequestV2 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// feeds is the list of feeds to subscribe to (at least one).
+	// Feeds to stream. Required: at least one, up to the per-stream feed limit (INVALID_ARGUMENT beyond it).
+	// Any "nav" feed needs the key's NAV oracle access on top of the Canton oracle access.
 	Feeds []*CantonOracleFeedV2 `protobuf:"bytes,1,rep,name=feeds,proto3" json:"feeds,omitempty"`
-	// network selects the Canton network to serve: "mainnet" or "testnet" (required).
+	// Canton network the quotes are signed for: "mainnet" or "testnet". Required; any other value
+	// fails with INVALID_ARGUMENT. Every response echoes it.
 	Network       string `protobuf:"bytes,2,opt,name=network,proto3" json:"network,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -76,12 +78,14 @@ func (x *StreamCantonOracleServiceRequestV2) GetNetwork() string {
 	return ""
 }
 
-// CantonOracleFeedV2 identifies a single oracle feed by category and id.
+// CantonOracleFeedV2 identifies one oracle feed by its category and id.
 type CantonOracleFeedV2 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// feed_category is the feed family, e.g. "equities", "fx", "commodities", "crypto" or "nav".
+	// Feed family: "equities", "fx", "commodities", "crypto" or "nav". Required; an unknown category, or one
+	// the feed is not served under, fails with INVALID_ARGUMENT.
 	FeedCategory string `protobuf:"bytes,1,opt,name=feed_category,json=feedCategory,proto3" json:"feed_category,omitempty"`
-	// feed_id is the stable Kaiko feed identifier, e.g. an index code such as KK_RFR_EURUSD or a DTI.
+	// Kaiko feed identifier: an index code such as "KK_RFR_EURUSD", or a DTI for "nav" feeds. Required.
+	// An id Kaiko does not serve is not rejected: the stream simply sends nothing for it.
 	FeedId        string `protobuf:"bytes,2,opt,name=feed_id,json=feedId,proto3" json:"feed_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

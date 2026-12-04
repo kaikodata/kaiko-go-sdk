@@ -22,12 +22,15 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// StreamDerivativesInstrumentMetricsRequestV1.
+// StreamDerivativesInstrumentMetricsRequestV1 selects the derivatives instruments and the metric
+// families to stream.
 type StreamDerivativesInstrumentMetricsRequestV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// InstrumentCriteria is instrument exchange, class and code, wildcard (*) can be used.
+	// Instruments to stream, for example exchange "drbt", class "perpetual-future", code "*".
+	// Required; wildcards and lists are allowed (see InstrumentCriteria).
 	InstrumentCriteria *core.InstrumentCriteria `protobuf:"bytes,1,opt,name=instrument_criteria,json=instrumentCriteria,proto3" json:"instrument_criteria,omitempty"`
-	// Enum indicating type of feed.  If no commodity is specified, you get all commodities by default, otherwise you get only specified commodities.
+	// Metric families to stream. Empty means every family your API key has access to.
+	// A value outside the enum fails with INVALID_ARGUMENT.
 	Commodities   []StreamDerivativesInstrumentCommodityKindV1 `protobuf:"varint,2,rep,packed,name=commodities,proto3,enum=kaikosdk.StreamDerivativesInstrumentCommodityKindV1" json:"commodities,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

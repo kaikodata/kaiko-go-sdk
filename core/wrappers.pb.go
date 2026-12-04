@@ -22,10 +22,11 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// TimestampValue wraps optional timestamp.
+// TimestampValue wraps a timestamp so that a missing time can be told apart from a zero one: when the time
+// is unknown, the field holding the TimestampValue is unset.
 type TimestampValue struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The timestamp value.
+	// The timestamp.
 	Value         *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=value,proto3" json:"value,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

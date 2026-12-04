@@ -21,10 +21,12 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// StreamAggregatedStatePriceRequestV1
+// StreamAggregatedStatePriceRequestV1 selects the assets whose aggregated state price is streamed.
 type StreamAggregatedStatePriceRequestV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// assets is a list of assets to subscribe to
+	// Kaiko asset codes, for example ["wsteth", "ageur"], or ["*"] for every asset. Codes match
+	// exactly; "*" is the only wildcard. Spaces are ignored. An empty list or an unknown code is
+	// not rejected: the stream sends nothing for it.
 	Assets        []string `protobuf:"bytes,1,rep,name=assets,proto3" json:"assets,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

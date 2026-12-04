@@ -21,12 +21,12 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// Assets
+// Assets is a pair of asset codes: base and quote, as in base-quote (btc-usd is base "btc", quote "usd").
 type Assets struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Base asset.
+	// Base asset code, for example "btc": the asset being priced.
 	Base string `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
-	// Quote asset.
+	// Quote asset code, for example "usd": the asset the price is expressed in.
 	Quote         string `protobuf:"bytes,2,opt,name=quote,proto3" json:"quote,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

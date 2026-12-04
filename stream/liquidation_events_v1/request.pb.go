@@ -22,10 +22,11 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// StreamLiquidationEventsRequestV1
+// StreamLiquidationEventsRequestV1 selects the instruments whose liquidations are streamed.
 type StreamLiquidationEventsRequestV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// InstrumentCriteria is instrument exchange, class and code, wildcard (*) can be used.
+	// Instruments to stream, for example exchange "bbit", class "perpetual-future", code "btc-usdt".
+	// Required; wildcards and lists are allowed (see InstrumentCriteria).
 	InstrumentCriteria *core.InstrumentCriteria `protobuf:"bytes,1,opt,name=instrument_criteria,json=instrumentCriteria,proto3" json:"instrument_criteria,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache

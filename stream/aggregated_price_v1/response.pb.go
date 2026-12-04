@@ -22,15 +22,15 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// EventType is event category for a value.
+// EventType is the side of the book the value is for.
 type StreamAggregatedPriceResponseV1_EventType int32
 
 const (
-	// Unknown type.
+	// Side not known. Not expected on this stream.
 	StreamAggregatedPriceResponseV1_UNKNOWN StreamAggregatedPriceResponseV1_EventType = 0
-	// BEST_ASK type.
+	// Best ask: the lowest sell offers.
 	StreamAggregatedPriceResponseV1_BEST_ASK StreamAggregatedPriceResponseV1_EventType = 1
-	// BEST_BID type.
+	// Best bid: the highest buy offers.
 	StreamAggregatedPriceResponseV1_BEST_BID StreamAggregatedPriceResponseV1_EventType = 2
 )
 
@@ -75,12 +75,14 @@ func (StreamAggregatedPriceResponseV1_EventType) EnumDescriptor() ([]byte, []int
 	return file_sdk_stream_aggregated_price_v1_response_proto_rawDescGZIP(), []int{1, 0}
 }
 
-// StreamAggregatedPriceValue is wrapper for update values.
+// StreamAggregatedPriceValue is an aggregated best quote: a price and the quantity behind it.
+// Both are decimal numbers carried as strings, for example "64123.5".
 type StreamAggregatedPriceValue struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Price of top of book entry.
+	// Average of the exchanges' best prices on this side over the window, weighted by the
+	// quantity quoted at each, in the quote asset (USD for btc-usd).
 	Price string `protobuf:"bytes,1,opt,name=price,proto3" json:"price,omitempty"`
-	// Volume of top of book entry.
+	// Total quantity quoted at those best prices, in the base asset (BTC for btc-usd).
 	Volume        string `protobuf:"bytes,2,opt,name=volume,proto3" json:"volume,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -130,20 +132,24 @@ func (x *StreamAggregatedPriceValue) GetVolume() string {
 	return ""
 }
 
-// StreamAggregatedPriceResponseV1
+// StreamAggregatedPriceResponseV1 is the aggregated best bid or best ask of one instrument
+// (class and code), combined over a sliding window across the exchanges configured for your
+// API key. Each update sends one message per instrument and side. Live updates come at a fixed
+// cadence set by Kaiko. Deprecated with its service: use StreamAggregatedQuoteServiceV2.
 type StreamAggregatedPriceResponseV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Aggregate (interval).
+	// Length of the sliding window the value is computed over, as a duration string such as "1m0s".
 	Aggregate string `protobuf:"bytes,1,opt,name=aggregate,proto3" json:"aggregate,omitempty"`
-	// Instrument class. See https://docs.kaiko.com/?python#instruments.
+	// Instrument class, for example "spot".
 	InstrumentClass string `protobuf:"bytes,2,opt,name=instrument_class,json=instrumentClass,proto3" json:"instrument_class,omitempty"`
-	// Instrument code. See https://docs.kaiko.com/?python#instruments.
+	// Instrument code, for example "btc-usd".
 	Code string `protobuf:"bytes,3,opt,name=code,proto3" json:"code,omitempty"`
-	// Value is update value (price and volume). Field is absent if the ticker has no update during the aggregate inerval.
+	// The aggregated price and quantity. Absent when no exchange quoted the instrument during
+	// the window.
 	Value *StreamAggregatedPriceValue `protobuf:"bytes,4,opt,name=value,proto3" json:"value,omitempty"`
-	// Event type is ASK or BID.
+	// Side of the book: best bid or best ask.
 	EventType StreamAggregatedPriceResponseV1_EventType `protobuf:"varint,5,opt,name=event_type,json=eventType,proto3,enum=kaikosdk.StreamAggregatedPriceResponseV1_EventType" json:"event_type,omitempty"`
-	// Timestamp of event.
+	// Live: when Kaiko computed the value. Replay: the end of the step the value covers.
 	TsEvent       *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=ts_event,json=tsEvent,proto3" json:"ts_event,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

@@ -21,12 +21,12 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// Source
+// Source is a price across exchanges with its breakdown per exchange.
 type Source struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Prices for instrument code in each exchange.
+	// Breakdown of the price per exchange.
 	Data []*SourceData `protobuf:"bytes,1,rep,name=data,proto3" json:"data,omitempty"`
-	// Price for related instrument code accross exchanges.
+	// Price for the instrument code across exchanges.
 	Price         string `protobuf:"bytes,2,opt,name=price,proto3" json:"price,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

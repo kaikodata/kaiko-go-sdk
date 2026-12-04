@@ -23,11 +23,11 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// Side of the order the venue placed to close the liquidated position.
+// LiquidationSide is the side of the order the exchange placed to close the liquidated position.
 type StreamLiquidationEventsResponseV1_LiquidationSide int32
 
 const (
-	// Unknown side (not specified).
+	// The exchange does not report the side.
 	StreamLiquidationEventsResponseV1_SIDE_UNKNOWN StreamLiquidationEventsResponseV1_LiquidationSide = 0
 	// Buy order, closing a short position.
 	StreamLiquidationEventsResponseV1_BUY StreamLiquidationEventsResponseV1_LiquidationSide = 1
@@ -76,11 +76,11 @@ func (StreamLiquidationEventsResponseV1_LiquidationSide) EnumDescriptor() ([]byt
 	return file_sdk_stream_liquidation_events_v1_response_proto_rawDescGZIP(), []int{0, 0}
 }
 
-// Side of the liquidated position.
+// PositionSide is the side of the position that was liquidated.
 type StreamLiquidationEventsResponseV1_PositionSide int32
 
 const (
-	// Unknown position side (not specified).
+	// The exchange does not report the position side.
 	StreamLiquidationEventsResponseV1_POSITION_SIDE_UNKNOWN StreamLiquidationEventsResponseV1_PositionSide = 0
 	// Long position.
 	StreamLiquidationEventsResponseV1_LONG StreamLiquidationEventsResponseV1_PositionSide = 1
@@ -129,7 +129,8 @@ func (StreamLiquidationEventsResponseV1_PositionSide) EnumDescriptor() ([]byte, 
 	return file_sdk_stream_liquidation_events_v1_response_proto_rawDescGZIP(), []int{0, 1}
 }
 
-// StreamLiquidationEventsResponseV1 is one forced liquidation on a derivatives venue.
+// StreamLiquidationEventsResponseV1 is one forced liquidation on a derivatives exchange, as the
+// exchange reports it. The stream sends one message per liquidation.
 type StreamLiquidationEventsResponseV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Instrument exchange code, for example "bbit" (Bybit).
@@ -138,11 +139,11 @@ type StreamLiquidationEventsResponseV1 struct {
 	Class string `protobuf:"bytes,2,opt,name=class,proto3" json:"class,omitempty"`
 	// Instrument code, for example "btc-usdt".
 	Code string `protobuf:"bytes,3,opt,name=code,proto3" json:"code,omitempty"`
-	// Instrument symbol as provided by the exchange.
+	// The exchange's own symbol for the instrument, as it sends it (for example "BTCUSDT").
 	ExchangePairCode string `protobuf:"bytes,4,opt,name=exchange_pair_code,json=exchangePairCode,proto3" json:"exchange_pair_code,omitempty"`
-	// Base asset of the instrument.
+	// Base asset of the instrument, as the exchange reports it.
 	BaseAsset string `protobuf:"bytes,5,opt,name=base_asset,json=baseAsset,proto3" json:"base_asset,omitempty"`
-	// Quote asset of the instrument.
+	// Quote asset of the instrument, as the exchange reports it.
 	QuoteAsset string `protobuf:"bytes,6,opt,name=quote_asset,json=quoteAsset,proto3" json:"quote_asset,omitempty"`
 	// Liquidation ID: the exchange trade ID when provided, otherwise a Kaiko-generated ID.
 	Id string `protobuf:"bytes,7,opt,name=id,proto3" json:"id,omitempty"`
@@ -150,9 +151,9 @@ type StreamLiquidationEventsResponseV1 struct {
 	Side StreamLiquidationEventsResponseV1_LiquidationSide `protobuf:"varint,8,opt,name=side,proto3,enum=kaikosdk.StreamLiquidationEventsResponseV1_LiquidationSide" json:"side,omitempty"`
 	// Side of the liquidated position.
 	PositionSide StreamLiquidationEventsResponseV1_PositionSide `protobuf:"varint,9,opt,name=position_side,json=positionSide,proto3,enum=kaikosdk.StreamLiquidationEventsResponseV1_PositionSide" json:"position_side,omitempty"`
-	// Liquidation price. 0 when not provided by the exchange.
+	// Price the position was liquidated at, in the quote asset. 0 when the exchange does not provide it.
 	Price float64 `protobuf:"fixed64,10,opt,name=price,proto3" json:"price,omitempty"`
-	// Bankruptcy price. 0 when not provided by the exchange.
+	// Bankruptcy price of the position, in the quote asset. 0 when the exchange does not provide it.
 	BankruptcyPrice float64 `protobuf:"fixed64,11,opt,name=bankruptcy_price,json=bankruptcyPrice,proto3" json:"bankruptcy_price,omitempty"`
 	// Liquidated quantity, as reported by the exchange (contracts or base asset, depending on the instrument).
 	Quantity float64 `protobuf:"fixed64,12,opt,name=quantity,proto3" json:"quantity,omitempty"`
@@ -162,13 +163,13 @@ type StreamLiquidationEventsResponseV1 struct {
 	UsdQuantity float64 `protobuf:"fixed64,14,opt,name=usd_quantity,json=usdQuantity,proto3" json:"usd_quantity,omitempty"`
 	// Rate used to convert the quote asset into USD.
 	Rate float64 `protobuf:"fixed64,15,opt,name=rate,proto3" json:"rate,omitempty"`
-	// Sequence ID for event. Sortable in lexicographic order.
+	// Kaiko's identifier for this event; it sorts as a plain string (lexicographic order).
 	SequenceId string `protobuf:"bytes,16,opt,name=sequence_id,json=sequenceId,proto3" json:"sequence_id,omitempty"`
-	// Timestamp of the liquidation, when provided by the exchange.
+	// When the liquidation happened, as the exchange reports it; unset when the exchange gives no time.
 	TsExchange *core.TimestampValue `protobuf:"bytes,17,opt,name=ts_exchange,json=tsExchange,proto3" json:"ts_exchange,omitempty"`
-	// Timestamp of collection (event entered Kaiko's infrastructure), before normalization.
+	// When Kaiko received the liquidation from the exchange; unset when unknown.
 	TsCollection *core.TimestampValue `protobuf:"bytes,18,opt,name=ts_collection,json=tsCollection,proto3" json:"ts_collection,omitempty"`
-	// Event generation timestamp (event created by Kaiko), after normalization.
+	// When Kaiko published this message, after normalizing the liquidation.
 	TsEvent       *timestamppb.Timestamp `protobuf:"bytes,19,opt,name=ts_event,json=tsEvent,proto3" json:"ts_event,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

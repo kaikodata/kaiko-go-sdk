@@ -23,14 +23,20 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// StreamStakingRatesServiceRequestV1 is the request message for the StreamStakingRatesService.
+// StreamStakingRatesServiceRequestV1 selects the staking rates to stream, which of their
+// publications, and whether to stream live or replay a past period.
 type StreamStakingRatesServiceRequestV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Staking yield name.
+	// Index code of the staking rate to stream. Required. Several codes are given as a
+	// comma-separated list; "*" alone streams every staking rate the API key has access to. Every
+	// code must be a known staking rate, else the call fails.
 	IndexCode string `protobuf:"bytes,1,opt,name=index_code,json=indexCode,proto3" json:"index_code,omitempty"`
-	// Enum indicating type of feed.
+	// Publications to stream. Empty streams every kind the rate publishes. A kind that a listed
+	// rate does not publish fails the call, unless index_code is "*"; SIC_UNKNOWN fails it too.
 	Commodities []index_v1.StreamIndexCommodity `protobuf:"varint,2,rep,packed,name=commodities,proto3,enum=kaikosdk.StreamIndexCommodity" json:"commodities,omitempty"`
-	// Data interval. For historical data only.
+	// Unset to stream live publications from now on. Set to replay the publications stored between
+	// start_time and end_time: both are required, start_time must not be after end_time, and it must
+	// be within Kaiko's replay depth (the error states it in days). The stream ends after the replay.
 	Interval      *core.DataInterval `protobuf:"bytes,3,opt,name=interval,proto3" json:"interval,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

@@ -21,15 +21,15 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// SortCriteria
+// SortCriteria is the order in which data is returned.
 type SortCriteria int32
 
 const (
-	// SORT_UNKNOWN (sorting not specified).
+	// No order specified.
 	SortCriteria_SORT_UNKNOWN SortCriteria = 0
-	// ASC (ascendant).
+	// Ascending order.
 	SortCriteria_ASC SortCriteria = 1
-	// DESC (descendant).
+	// Descending order.
 	SortCriteria_DESC SortCriteria = 2
 )
 

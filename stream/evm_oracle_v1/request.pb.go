@@ -21,13 +21,17 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// StreamEvmOracleServiceRequestV1 is the request message for the StreamEvmOracleService.
+// StreamEvmOracleServiceRequestV1 selects the instruments to stream and the blockchain their prices are signed for.
 type StreamEvmOracleServiceRequestV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// instrument_ids are the Kaiko index codes to stream (e.g. KK_BRR_BTCUSD), at least one.
+	// Kaiko index codes to stream, for example "KK_BRR_BTCUSD". Required: at least one, up to the per-stream
+	// limit (INVALID_ARGUMENT beyond it). An index Kaiko does not sign for fails with NOT_FOUND; one outside the
+	// API key's grant fails with PERMISSION_DENIED.
 	InstrumentIds []string `protobuf:"bytes,1,rep,name=instrument_ids,json=instrumentIds,proto3" json:"instrument_ids,omitempty"`
-	// blockchain every price must be signed for (an EIP-712 signing domain, e.g. "zenith-testnet").
-	// Required; a client needing several blockchains opens one stream per blockchain.
+	// Blockchain every price is signed for, for example "zenith-testnet": it selects the EIP-712 signing domain
+	// (chain id and verifying contract), so a signature verifies on that blockchain only. Required (INVALID_ARGUMENT
+	// when empty); an unknown blockchain fails with NOT_FOUND, one outside the API key's grant with
+	// PERMISSION_DENIED. To get prices for several blockchains, open one stream per blockchain.
 	Blockchain    string `protobuf:"bytes,2,opt,name=blockchain,proto3" json:"blockchain,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

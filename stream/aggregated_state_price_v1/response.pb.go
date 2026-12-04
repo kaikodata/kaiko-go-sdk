@@ -22,24 +22,29 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// StreamAggregatedStatePriceResponseV1
+// StreamAggregatedStatePriceResponseV1 is the price of one asset aggregated from the on-chain
+// state of the DEX pools that trade it, with the market depth of those pools. Prices and depths
+// are decimal numbers carried as strings, for example "3512.27".
 type StreamAggregatedStatePriceResponseV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// datetime is the timestamp of the datapoint
+	// Time the price was computed for.
 	Datetime *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=datetime,proto3" json:"datetime,omitempty"`
-	// base is the base currency of the pair
+	// Asset priced, as a Kaiko asset code, for example "wsteth".
 	Base string `protobuf:"bytes,2,opt,name=base,proto3" json:"base,omitempty"`
-	// aggregated_price_usd is the aggregated price in USD
+	// Price of one unit of the asset, in USD. For a liquid staking token (lst_quote set), derived
+	// from aggregated_price_lst and the USD rate of lst_quote. Empty when no price is available.
 	AggregatedPriceUsd string `protobuf:"bytes,3,opt,name=aggregated_price_usd,json=aggregatedPriceUsd,proto3" json:"aggregated_price_usd,omitempty"`
-	// aggregated_price_lst is the aggregated price in LST quote token
+	// Price of one unit of the asset, in lst_quote. Only set for a liquid staking token; empty
+	// otherwise.
 	AggregatedPriceLst string `protobuf:"bytes,4,opt,name=aggregated_price_lst,json=aggregatedPriceLst,proto3" json:"aggregated_price_lst,omitempty"`
-	// ts_event is the timestamp of the event
+	// When the gateway received this value from Kaiko's pricing.
 	TsEvent *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=ts_event,json=tsEvent,proto3" json:"ts_event,omitempty"`
-	// lst_quote is the lst quote currency
+	// For a liquid staking token, the asset its aggregated_price_lst is quoted in. Empty for any
+	// other asset.
 	LstQuote string `protobuf:"bytes,6,opt,name=lst_quote,json=lstQuote,proto3" json:"lst_quote,omitempty"`
-	// aggregated_market_depth_m1_usd is the aggregated market depth in USD -1%
+	// Liquidity within 1% below the price, summed over the pools, in USD.
 	AggregatedMarketDepthM1Usd string `protobuf:"bytes,7,opt,name=aggregated_market_depth_m1_usd,json=aggregatedMarketDepthM1Usd,proto3" json:"aggregated_market_depth_m1_usd,omitempty"`
-	// aggregated_market_depth_p1_usd is the aggregated market depth in USD +1%
+	// Liquidity within 1% above the price, summed over the pools, in USD.
 	AggregatedMarketDepthP1Usd string `protobuf:"bytes,8,opt,name=aggregated_market_depth_p1_usd,json=aggregatedMarketDepthP1Usd,proto3" json:"aggregated_market_depth_p1_usd,omitempty"`
 	unknownFields              protoimpl.UnknownFields
 	sizeCache                  protoimpl.SizeCache

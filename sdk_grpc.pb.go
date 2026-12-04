@@ -50,7 +50,11 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type StreamAggregatedQuoteServiceV2Client interface {
-	// Subscribe
+	// Subscribe streams live values when the request has no interval, until the client cancels
+	// the call; Kaiko may also end it with status OK when its configuration changes, so
+	// resubscribe. With an interval it replays that range, then ends. Fails with
+	// PERMISSION_DENIED when the API key has no access to aggregated quotes or to the
+	// instruments, and with INVALID_ARGUMENT when the interval is incomplete or reversed.
 	Subscribe(ctx context.Context, in *aggregated_quote_v2.StreamAggregatedQuoteRequestV2, opts ...grpc.CallOption) (StreamAggregatedQuoteServiceV2_SubscribeClient, error)
 }
 
@@ -98,7 +102,11 @@ func (x *streamAggregatedQuoteServiceV2SubscribeClient) Recv() (*aggregated_quot
 // All implementations must embed UnimplementedStreamAggregatedQuoteServiceV2Server
 // for forward compatibility
 type StreamAggregatedQuoteServiceV2Server interface {
-	// Subscribe
+	// Subscribe streams live values when the request has no interval, until the client cancels
+	// the call; Kaiko may also end it with status OK when its configuration changes, so
+	// resubscribe. With an interval it replays that range, then ends. Fails with
+	// PERMISSION_DENIED when the API key has no access to aggregated quotes or to the
+	// instruments, and with INVALID_ARGUMENT when the interval is incomplete or reversed.
 	Subscribe(*aggregated_quote_v2.StreamAggregatedQuoteRequestV2, StreamAggregatedQuoteServiceV2_SubscribeServer) error
 	mustEmbedUnimplementedStreamAggregatedQuoteServiceV2Server()
 }
@@ -171,7 +179,11 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type StreamAggregatedPriceServiceV1Client interface {
 	// Deprecated: Do not use.
-	// Subscribe
+	// Subscribe streams live values when the request has no interval, until the client cancels
+	// the call; Kaiko may also end it with status OK when its configuration changes, so
+	// resubscribe. With an interval it replays that range, then ends. Fails with
+	// PERMISSION_DENIED when the API key has no access to aggregated prices or to the
+	// instruments, and with INVALID_ARGUMENT when the interval is incomplete or reversed.
 	Subscribe(ctx context.Context, in *aggregated_price_v1.StreamAggregatedPriceRequestV1, opts ...grpc.CallOption) (StreamAggregatedPriceServiceV1_SubscribeClient, error)
 }
 
@@ -221,7 +233,11 @@ func (x *streamAggregatedPriceServiceV1SubscribeClient) Recv() (*aggregated_pric
 // for forward compatibility
 type StreamAggregatedPriceServiceV1Server interface {
 	// Deprecated: Do not use.
-	// Subscribe
+	// Subscribe streams live values when the request has no interval, until the client cancels
+	// the call; Kaiko may also end it with status OK when its configuration changes, so
+	// resubscribe. With an interval it replays that range, then ends. Fails with
+	// PERMISSION_DENIED when the API key has no access to aggregated prices or to the
+	// instruments, and with INVALID_ARGUMENT when the interval is incomplete or reversed.
 	Subscribe(*aggregated_price_v1.StreamAggregatedPriceRequestV1, StreamAggregatedPriceServiceV1_SubscribeServer) error
 	mustEmbedUnimplementedStreamAggregatedPriceServiceV1Server()
 }
@@ -293,7 +309,10 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type StreamAggregatesOHLCVServiceV1Client interface {
-	// Subscribe
+	// Subscribe streams candles of the selected instruments and interval as they are computed,
+	// until the client cancels the call. It sends no history: only candles updated after the call
+	// starts. Fails with PERMISSION_DENIED when the API key has no access to OHLCV or to the
+	// interval, or the instrument criteria is empty.
 	Subscribe(ctx context.Context, in *aggregates_ohlcv_v1.StreamAggregatesOHLCVRequestV1, opts ...grpc.CallOption) (StreamAggregatesOHLCVServiceV1_SubscribeClient, error)
 }
 
@@ -341,7 +360,10 @@ func (x *streamAggregatesOHLCVServiceV1SubscribeClient) Recv() (*aggregates_ohlc
 // All implementations must embed UnimplementedStreamAggregatesOHLCVServiceV1Server
 // for forward compatibility
 type StreamAggregatesOHLCVServiceV1Server interface {
-	// Subscribe
+	// Subscribe streams candles of the selected instruments and interval as they are computed,
+	// until the client cancels the call. It sends no history: only candles updated after the call
+	// starts. Fails with PERMISSION_DENIED when the API key has no access to OHLCV or to the
+	// interval, or the instrument criteria is empty.
 	Subscribe(*aggregates_ohlcv_v1.StreamAggregatesOHLCVRequestV1, StreamAggregatesOHLCVServiceV1_SubscribeServer) error
 	mustEmbedUnimplementedStreamAggregatesOHLCVServiceV1Server()
 }
@@ -413,7 +435,10 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type StreamTradesServiceV1Client interface {
-	// Subscribe
+	// Subscribe streams every trade on the selected instruments as it happens, until the
+	// client cancels the call. It sends no history: only trades from the moment the call
+	// starts. Fails with PERMISSION_DENIED when the API key has no access to trades
+	// or the instrument criteria is empty.
 	Subscribe(ctx context.Context, in *trades_v1.StreamTradesRequestV1, opts ...grpc.CallOption) (StreamTradesServiceV1_SubscribeClient, error)
 }
 
@@ -461,7 +486,10 @@ func (x *streamTradesServiceV1SubscribeClient) Recv() (*trades_v1.StreamTradesRe
 // All implementations must embed UnimplementedStreamTradesServiceV1Server
 // for forward compatibility
 type StreamTradesServiceV1Server interface {
-	// Subscribe
+	// Subscribe streams every trade on the selected instruments as it happens, until the
+	// client cancels the call. It sends no history: only trades from the moment the call
+	// starts. Fails with PERMISSION_DENIED when the API key has no access to trades
+	// or the instrument criteria is empty.
 	Subscribe(*trades_v1.StreamTradesRequestV1, StreamTradesServiceV1_SubscribeServer) error
 	mustEmbedUnimplementedStreamTradesServiceV1Server()
 }
@@ -532,7 +560,11 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type StreamAggregatesVWAPServiceV1Client interface {
-	// Subscribe
+	// Subscribe streams VWAP values of the selected instruments and interval as they are
+	// computed, until the client cancels the call. It sends no history: only values updated after
+	// the call starts. Fails with INVALID_ARGUMENT when aggregate is not "1s", "1m" or "1h", and
+	// with PERMISSION_DENIED when the API key has no access to VWAP or to the interval, or the
+	// instrument criteria is empty.
 	Subscribe(ctx context.Context, in *aggregates_vwap_v1.StreamAggregatesVWAPRequestV1, opts ...grpc.CallOption) (StreamAggregatesVWAPServiceV1_SubscribeClient, error)
 }
 
@@ -580,7 +612,11 @@ func (x *streamAggregatesVWAPServiceV1SubscribeClient) Recv() (*aggregates_vwap_
 // All implementations must embed UnimplementedStreamAggregatesVWAPServiceV1Server
 // for forward compatibility
 type StreamAggregatesVWAPServiceV1Server interface {
-	// Subscribe
+	// Subscribe streams VWAP values of the selected instruments and interval as they are
+	// computed, until the client cancels the call. It sends no history: only values updated after
+	// the call starts. Fails with INVALID_ARGUMENT when aggregate is not "1s", "1m" or "1h", and
+	// with PERMISSION_DENIED when the API key has no access to VWAP or to the interval, or the
+	// instrument criteria is empty.
 	Subscribe(*aggregates_vwap_v1.StreamAggregatesVWAPRequestV1, StreamAggregatesVWAPServiceV1_SubscribeServer) error
 	mustEmbedUnimplementedStreamAggregatesVWAPServiceV1Server()
 }
@@ -652,7 +688,13 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type StreamIndexServiceV1Client interface {
-	// Subscribe
+	// Subscribe streams the publications of the selected indices. Without an interval it streams
+	// live publications until the client cancels the call; with one it replays the stored
+	// publications of that period, then ends. Fails with FAILED_PRECONDITION when index_code is
+	// empty, names an unknown index or a kind of publication it does not have, and with
+	// PERMISSION_DENIED when the API key has no access to index rates, to one of the indices or
+	// to the requested kinds. Without access to the sources, exchanges and the per-pair breakdown
+	// are left out of each message.
 	Subscribe(ctx context.Context, in *index_v1.StreamIndexServiceRequestV1, opts ...grpc.CallOption) (StreamIndexServiceV1_SubscribeClient, error)
 }
 
@@ -700,7 +742,13 @@ func (x *streamIndexServiceV1SubscribeClient) Recv() (*index_v1.StreamIndexServi
 // All implementations must embed UnimplementedStreamIndexServiceV1Server
 // for forward compatibility
 type StreamIndexServiceV1Server interface {
-	// Subscribe
+	// Subscribe streams the publications of the selected indices. Without an interval it streams
+	// live publications until the client cancels the call; with one it replays the stored
+	// publications of that period, then ends. Fails with FAILED_PRECONDITION when index_code is
+	// empty, names an unknown index or a kind of publication it does not have, and with
+	// PERMISSION_DENIED when the API key has no access to index rates, to one of the indices or
+	// to the requested kinds. Without access to the sources, exchanges and the per-pair breakdown
+	// are left out of each message.
 	Subscribe(*index_v1.StreamIndexServiceRequestV1, StreamIndexServiceV1_SubscribeServer) error
 	mustEmbedUnimplementedStreamIndexServiceV1Server()
 }
@@ -771,7 +819,13 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type StreamIndexMultiAssetsServiceV1Client interface {
-	// Subscribe
+	// Subscribe streams the publications of the selected multi-asset indices. Without an interval
+	// it streams live publications until the client cancels the call; with one it replays the
+	// stored publications of that period, then ends. Fails with FAILED_PRECONDITION when
+	// index_code is empty, names an unknown index or a kind of publication it does not have, and
+	// with PERMISSION_DENIED when the API key has no access to multi-asset indices, to one of the
+	// indices or to the requested kinds. Without access to the sources, compositions and
+	// price.pairs are left out of each message.
 	Subscribe(ctx context.Context, in *index_multi_assets_v1.StreamIndexMultiAssetsServiceRequestV1, opts ...grpc.CallOption) (StreamIndexMultiAssetsServiceV1_SubscribeClient, error)
 }
 
@@ -819,7 +873,13 @@ func (x *streamIndexMultiAssetsServiceV1SubscribeClient) Recv() (*index_multi_as
 // All implementations must embed UnimplementedStreamIndexMultiAssetsServiceV1Server
 // for forward compatibility
 type StreamIndexMultiAssetsServiceV1Server interface {
-	// Subscribe
+	// Subscribe streams the publications of the selected multi-asset indices. Without an interval
+	// it streams live publications until the client cancels the call; with one it replays the
+	// stored publications of that period, then ends. Fails with FAILED_PRECONDITION when
+	// index_code is empty, names an unknown index or a kind of publication it does not have, and
+	// with PERMISSION_DENIED when the API key has no access to multi-asset indices, to one of the
+	// indices or to the requested kinds. Without access to the sources, compositions and
+	// price.pairs are left out of each message.
 	Subscribe(*index_multi_assets_v1.StreamIndexMultiAssetsServiceRequestV1, StreamIndexMultiAssetsServiceV1_SubscribeServer) error
 	mustEmbedUnimplementedStreamIndexMultiAssetsServiceV1Server()
 }
@@ -891,7 +951,14 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type StreamMarketUpdateServiceV1Client interface {
-	// Subscribe
+	// Subscribe streams the selected kinds of market data on the selected instruments. Without an
+	// interval it is live: it sends no history, only events from the moment the call starts, until the
+	// client cancels the call. With an interval it replays that window in collection-time order (a very
+	// large instrument selection is replayed in several consecutive passes), then ends; only the
+	// instruments with data in the first 30 minutes of the window are replayed. For the full order book,
+	// the first message of each instrument is a snapshot, live and in replay. Fails with PERMISSION_DENIED
+	// when the API key has no access to market updates or the instrument criteria is empty, and with
+	// INVALID_ARGUMENT for an unknown commodity or an invalid interval.
 	Subscribe(ctx context.Context, in *market_update_v1.StreamMarketUpdateRequestV1, opts ...grpc.CallOption) (StreamMarketUpdateServiceV1_SubscribeClient, error)
 }
 
@@ -939,7 +1006,14 @@ func (x *streamMarketUpdateServiceV1SubscribeClient) Recv() (*market_update_v1.S
 // All implementations must embed UnimplementedStreamMarketUpdateServiceV1Server
 // for forward compatibility
 type StreamMarketUpdateServiceV1Server interface {
-	// Subscribe
+	// Subscribe streams the selected kinds of market data on the selected instruments. Without an
+	// interval it is live: it sends no history, only events from the moment the call starts, until the
+	// client cancels the call. With an interval it replays that window in collection-time order (a very
+	// large instrument selection is replayed in several consecutive passes), then ends; only the
+	// instruments with data in the first 30 minutes of the window are replayed. For the full order book,
+	// the first message of each instrument is a snapshot, live and in replay. Fails with PERMISSION_DENIED
+	// when the API key has no access to market updates or the instrument criteria is empty, and with
+	// INVALID_ARGUMENT for an unknown commodity or an invalid interval.
 	Subscribe(*market_update_v1.StreamMarketUpdateRequestV1, StreamMarketUpdateServiceV1_SubscribeServer) error
 	mustEmbedUnimplementedStreamMarketUpdateServiceV1Server()
 }
@@ -1011,7 +1085,10 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type StreamAggregatesSpotExchangeRateV2ServiceV1Client interface {
-	// Subscribe
+	// Subscribe streams rates for the requested pair until the client cancels the call. It sends
+	// no history. Fails with PERMISSION_DENIED when the API key has no access to the spot
+	// exchange rate, and with INVALID_ARGUMENT when window or update_frequency is not an
+	// accepted value.
 	Subscribe(ctx context.Context, in *aggregates_spot_exchange_rate_v2.StreamAggregatesSpotExchangeRateV2RequestV1, opts ...grpc.CallOption) (StreamAggregatesSpotExchangeRateV2ServiceV1_SubscribeClient, error)
 }
 
@@ -1059,7 +1136,10 @@ func (x *streamAggregatesSpotExchangeRateV2ServiceV1SubscribeClient) Recv() (*ag
 // All implementations must embed UnimplementedStreamAggregatesSpotExchangeRateV2ServiceV1Server
 // for forward compatibility
 type StreamAggregatesSpotExchangeRateV2ServiceV1Server interface {
-	// Subscribe
+	// Subscribe streams rates for the requested pair until the client cancels the call. It sends
+	// no history. Fails with PERMISSION_DENIED when the API key has no access to the spot
+	// exchange rate, and with INVALID_ARGUMENT when window or update_frequency is not an
+	// accepted value.
 	Subscribe(*aggregates_spot_exchange_rate_v2.StreamAggregatesSpotExchangeRateV2RequestV1, StreamAggregatesSpotExchangeRateV2ServiceV1_SubscribeServer) error
 	mustEmbedUnimplementedStreamAggregatesSpotExchangeRateV2ServiceV1Server()
 }
@@ -1131,7 +1211,10 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type StreamAggregatesSpotDirectExchangeRateV2ServiceV1Client interface {
-	// Subscribe
+	// Subscribe streams rates for the requested pair until the client cancels the call. It sends
+	// no history. Fails with PERMISSION_DENIED when the API key has no access to the direct
+	// exchange rate, and with INVALID_ARGUMENT when window or update_frequency is not an
+	// accepted value.
 	Subscribe(ctx context.Context, in *aggregates_direct_exchange_rate_v2.StreamAggregatesDirectExchangeRateV2RequestV1, opts ...grpc.CallOption) (StreamAggregatesSpotDirectExchangeRateV2ServiceV1_SubscribeClient, error)
 }
 
@@ -1179,7 +1262,10 @@ func (x *streamAggregatesSpotDirectExchangeRateV2ServiceV1SubscribeClient) Recv(
 // All implementations must embed UnimplementedStreamAggregatesSpotDirectExchangeRateV2ServiceV1Server
 // for forward compatibility
 type StreamAggregatesSpotDirectExchangeRateV2ServiceV1Server interface {
-	// Subscribe
+	// Subscribe streams rates for the requested pair until the client cancels the call. It sends
+	// no history. Fails with PERMISSION_DENIED when the API key has no access to the direct
+	// exchange rate, and with INVALID_ARGUMENT when window or update_frequency is not an
+	// accepted value.
 	Subscribe(*aggregates_direct_exchange_rate_v2.StreamAggregatesDirectExchangeRateV2RequestV1, StreamAggregatesSpotDirectExchangeRateV2ServiceV1_SubscribeServer) error
 	mustEmbedUnimplementedStreamAggregatesSpotDirectExchangeRateV2ServiceV1Server()
 }
@@ -1251,7 +1337,12 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type StreamIndexForexRateServiceV1Client interface {
-	// Subscribe
+	// Subscribe streams the publications of the selected converted rates, real time and fixings.
+	// Without an interval it streams live publications until the client cancels the call; with
+	// one it replays the stored publications of that period, then ends. Fails with
+	// FAILED_PRECONDITION when index_code is empty or names an unknown converted rate, and with
+	// PERMISSION_DENIED when the API key has no access to converted rates or to one of the codes.
+	// Without access to the sources, detail is left out of each message.
 	Subscribe(ctx context.Context, in *index_forex_rate_v1.StreamIndexForexRateServiceRequestV1, opts ...grpc.CallOption) (StreamIndexForexRateServiceV1_SubscribeClient, error)
 }
 
@@ -1299,7 +1390,12 @@ func (x *streamIndexForexRateServiceV1SubscribeClient) Recv() (*index_forex_rate
 // All implementations must embed UnimplementedStreamIndexForexRateServiceV1Server
 // for forward compatibility
 type StreamIndexForexRateServiceV1Server interface {
-	// Subscribe
+	// Subscribe streams the publications of the selected converted rates, real time and fixings.
+	// Without an interval it streams live publications until the client cancels the call; with
+	// one it replays the stored publications of that period, then ends. Fails with
+	// FAILED_PRECONDITION when index_code is empty or names an unknown converted rate, and with
+	// PERMISSION_DENIED when the API key has no access to converted rates or to one of the codes.
+	// Without access to the sources, detail is left out of each message.
 	Subscribe(*index_forex_rate_v1.StreamIndexForexRateServiceRequestV1, StreamIndexForexRateServiceV1_SubscribeServer) error
 	mustEmbedUnimplementedStreamIndexForexRateServiceV1Server()
 }
@@ -1371,7 +1467,11 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type StreamDerivativesInstrumentMetricsServiceV1Client interface {
-	// Subscribe
+	// Subscribe streams the selected metric families on the selected instruments until the client
+	// cancels the call. It sends no history: only values published from the moment the call starts.
+	// Fails with PERMISSION_DENIED when the API key has no access to derivatives metrics or to a
+	// requested family, or the instrument criteria is empty, and with INVALID_ARGUMENT for an unknown
+	// commodity.
 	Subscribe(ctx context.Context, in *derivatives_instrument_metrics_v1.StreamDerivativesInstrumentMetricsRequestV1, opts ...grpc.CallOption) (StreamDerivativesInstrumentMetricsServiceV1_SubscribeClient, error)
 }
 
@@ -1419,7 +1519,11 @@ func (x *streamDerivativesInstrumentMetricsServiceV1SubscribeClient) Recv() (*de
 // All implementations must embed UnimplementedStreamDerivativesInstrumentMetricsServiceV1Server
 // for forward compatibility
 type StreamDerivativesInstrumentMetricsServiceV1Server interface {
-	// Subscribe
+	// Subscribe streams the selected metric families on the selected instruments until the client
+	// cancels the call. It sends no history: only values published from the moment the call starts.
+	// Fails with PERMISSION_DENIED when the API key has no access to derivatives metrics or to a
+	// requested family, or the instrument criteria is empty, and with INVALID_ARGUMENT for an unknown
+	// commodity.
 	Subscribe(*derivatives_instrument_metrics_v1.StreamDerivativesInstrumentMetricsRequestV1, StreamDerivativesInstrumentMetricsServiceV1_SubscribeServer) error
 	mustEmbedUnimplementedStreamDerivativesInstrumentMetricsServiceV1Server()
 }
@@ -1491,7 +1595,11 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type StreamIvSviParametersServiceV1Client interface {
-	// Subscribe
+	// Subscribe streams the parameters of the selected base, quote and exchanges until the client
+	// cancels the call. It sends no history: only parameters computed from the moment the call starts.
+	// Fails with FAILED_PRECONDITION when the request matches none of the computed combinations (the
+	// message lists the valid ones), and with PERMISSION_DENIED when the API key has no access to IV SVI
+	// parameters.
 	Subscribe(ctx context.Context, in *iv_svi_parameters_v1.StreamIvSviParametersRequestV1, opts ...grpc.CallOption) (StreamIvSviParametersServiceV1_SubscribeClient, error)
 }
 
@@ -1539,7 +1647,11 @@ func (x *streamIvSviParametersServiceV1SubscribeClient) Recv() (*iv_svi_paramete
 // All implementations must embed UnimplementedStreamIvSviParametersServiceV1Server
 // for forward compatibility
 type StreamIvSviParametersServiceV1Server interface {
-	// Subscribe
+	// Subscribe streams the parameters of the selected base, quote and exchanges until the client
+	// cancels the call. It sends no history: only parameters computed from the moment the call starts.
+	// Fails with FAILED_PRECONDITION when the request matches none of the computed combinations (the
+	// message lists the valid ones), and with PERMISSION_DENIED when the API key has no access to IV SVI
+	// parameters.
 	Subscribe(*iv_svi_parameters_v1.StreamIvSviParametersRequestV1, StreamIvSviParametersServiceV1_SubscribeServer) error
 	mustEmbedUnimplementedStreamIvSviParametersServiceV1Server()
 }
@@ -1611,7 +1723,13 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type StreamExoticIndicesServiceV1Client interface {
-	// Subscribe
+	// Subscribe streams the values of the selected indices. Without an interval it streams live values
+	// as they are published, until the client cancels the call; with one it replays the values of that
+	// period, then ends. The constituents' values (price.pairs) are sent only when the API key has access
+	// to index sources. Fails with FAILED_PRECONDITION when index_code is empty, names an unknown index,
+	// or asks for a publication the index does not have, and with PERMISSION_DENIED when the API key has
+	// no access to exotic indices, to one of the codes, or to a requested publication. An invalid
+	// interval fails the call with a message giving the reason.
 	Subscribe(ctx context.Context, in *exotic_indices_v1.StreamExoticIndicesServiceRequestV1, opts ...grpc.CallOption) (StreamExoticIndicesServiceV1_SubscribeClient, error)
 }
 
@@ -1659,7 +1777,13 @@ func (x *streamExoticIndicesServiceV1SubscribeClient) Recv() (*exotic_indices_v1
 // All implementations must embed UnimplementedStreamExoticIndicesServiceV1Server
 // for forward compatibility
 type StreamExoticIndicesServiceV1Server interface {
-	// Subscribe
+	// Subscribe streams the values of the selected indices. Without an interval it streams live values
+	// as they are published, until the client cancels the call; with one it replays the values of that
+	// period, then ends. The constituents' values (price.pairs) are sent only when the API key has access
+	// to index sources. Fails with FAILED_PRECONDITION when index_code is empty, names an unknown index,
+	// or asks for a publication the index does not have, and with PERMISSION_DENIED when the API key has
+	// no access to exotic indices, to one of the codes, or to a requested publication. An invalid
+	// interval fails the call with a message giving the reason.
 	Subscribe(*exotic_indices_v1.StreamExoticIndicesServiceRequestV1, StreamExoticIndicesServiceV1_SubscribeServer) error
 	mustEmbedUnimplementedStreamExoticIndicesServiceV1Server()
 }
@@ -1731,7 +1855,11 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type StreamOrderbookL2ServiceV1Client interface {
-	// Subscribe
+	// Subscribe streams the order book of the selected instruments until the client cancels the call.
+	// It sends no history: each instrument's first message is a SNAPSHOT of its current book, sent when
+	// the next snapshot is available, and every later message is an UPDATE to apply to it. Fails with
+	// PERMISSION_DENIED when the API key has no access to full order book data or the instrument
+	// criteria is empty.
 	Subscribe(ctx context.Context, in *orderbookl2_v1.StreamOrderBookL2RequestV1, opts ...grpc.CallOption) (StreamOrderbookL2ServiceV1_SubscribeClient, error)
 }
 
@@ -1779,7 +1907,11 @@ func (x *streamOrderbookL2ServiceV1SubscribeClient) Recv() (*orderbookl2_v1.Stre
 // All implementations must embed UnimplementedStreamOrderbookL2ServiceV1Server
 // for forward compatibility
 type StreamOrderbookL2ServiceV1Server interface {
-	// Subscribe
+	// Subscribe streams the order book of the selected instruments until the client cancels the call.
+	// It sends no history: each instrument's first message is a SNAPSHOT of its current book, sent when
+	// the next snapshot is available, and every later message is an UPDATE to apply to it. Fails with
+	// PERMISSION_DENIED when the API key has no access to full order book data or the instrument
+	// criteria is empty.
 	Subscribe(*orderbookl2_v1.StreamOrderBookL2RequestV1, StreamOrderbookL2ServiceV1_SubscribeServer) error
 	mustEmbedUnimplementedStreamOrderbookL2ServiceV1Server()
 }
@@ -1851,7 +1983,9 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type StreamAggregatedStatePriceServiceV1Client interface {
-	// Subscribe
+	// Subscribe streams prices of the requested assets until the client cancels the call. It
+	// sends no history: only prices computed after the call starts. Fails with PERMISSION_DENIED
+	// when the API key has no access to aggregated state prices.
 	Subscribe(ctx context.Context, in *aggregated_state_price_v1.StreamAggregatedStatePriceRequestV1, opts ...grpc.CallOption) (StreamAggregatedStatePriceServiceV1_SubscribeClient, error)
 }
 
@@ -1899,7 +2033,9 @@ func (x *streamAggregatedStatePriceServiceV1SubscribeClient) Recv() (*aggregated
 // All implementations must embed UnimplementedStreamAggregatedStatePriceServiceV1Server
 // for forward compatibility
 type StreamAggregatedStatePriceServiceV1Server interface {
-	// Subscribe
+	// Subscribe streams prices of the requested assets until the client cancels the call. It
+	// sends no history: only prices computed after the call starts. Fails with PERMISSION_DENIED
+	// when the API key has no access to aggregated state prices.
 	Subscribe(*aggregated_state_price_v1.StreamAggregatedStatePriceRequestV1, StreamAggregatedStatePriceServiceV1_SubscribeServer) error
 	mustEmbedUnimplementedStreamAggregatedStatePriceServiceV1Server()
 }
@@ -1971,7 +2107,13 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type StreamOrderbookL2ReplayServiceV1Client interface {
-	// Subscribe
+	// Subscribe replays the window in collection-time order (a very large instrument selection is
+	// replayed in several consecutive passes), then ends. Each instrument starts at its first SNAPSHOT
+	// in the window, followed by UPDATE messages; updates before that snapshot are not sent. Only the
+	// instruments with data in the first 30 minutes of the window are replayed. Fails with
+	// PERMISSION_DENIED when the API key has no access to full order book data or the instrument criteria
+	// is empty, and with INVALID_ARGUMENT when the interval is missing, reversed or starts more than
+	// 48 hours ago.
 	Subscribe(ctx context.Context, in *orderbookl2_v1.StreamOrderBookL2ReplayRequestV1, opts ...grpc.CallOption) (StreamOrderbookL2ReplayServiceV1_SubscribeClient, error)
 }
 
@@ -2019,7 +2161,13 @@ func (x *streamOrderbookL2ReplayServiceV1SubscribeClient) Recv() (*orderbookl2_v
 // All implementations must embed UnimplementedStreamOrderbookL2ReplayServiceV1Server
 // for forward compatibility
 type StreamOrderbookL2ReplayServiceV1Server interface {
-	// Subscribe
+	// Subscribe replays the window in collection-time order (a very large instrument selection is
+	// replayed in several consecutive passes), then ends. Each instrument starts at its first SNAPSHOT
+	// in the window, followed by UPDATE messages; updates before that snapshot are not sent. Only the
+	// instruments with data in the first 30 minutes of the window are replayed. Fails with
+	// PERMISSION_DENIED when the API key has no access to full order book data or the instrument criteria
+	// is empty, and with INVALID_ARGUMENT when the interval is missing, reversed or starts more than
+	// 48 hours ago.
 	Subscribe(*orderbookl2_v1.StreamOrderBookL2ReplayRequestV1, StreamOrderbookL2ReplayServiceV1_SubscribeServer) error
 	mustEmbedUnimplementedStreamOrderbookL2ReplayServiceV1Server()
 }
@@ -2091,7 +2239,12 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type StreamIndexAggregatedOBServiceV1Client interface {
-	// Subscribe
+	// Subscribe streams every tick of the selected feeds as it is published, until the client cancels
+	// the call. It sends no history: use StreamIndexAggregatedOBReplayServiceV1 for that. Consolidated
+	// order books need their own access, separate from order-book rates. Fails with INVALID_ARGUMENT
+	// when feed_names is empty or holds a malformed name, PERMISSION_DENIED when the API key has no
+	// access to consolidated order books or names a feed outside its access, and NOT_FOUND for an
+	// unknown feed.
 	Subscribe(ctx context.Context, in *index_aggregated_ob_v1.StreamIndexAggregatedOBRequestV1, opts ...grpc.CallOption) (StreamIndexAggregatedOBServiceV1_SubscribeClient, error)
 }
 
@@ -2139,7 +2292,12 @@ func (x *streamIndexAggregatedOBServiceV1SubscribeClient) Recv() (*index_aggrega
 // All implementations must embed UnimplementedStreamIndexAggregatedOBServiceV1Server
 // for forward compatibility
 type StreamIndexAggregatedOBServiceV1Server interface {
-	// Subscribe
+	// Subscribe streams every tick of the selected feeds as it is published, until the client cancels
+	// the call. It sends no history: use StreamIndexAggregatedOBReplayServiceV1 for that. Consolidated
+	// order books need their own access, separate from order-book rates. Fails with INVALID_ARGUMENT
+	// when feed_names is empty or holds a malformed name, PERMISSION_DENIED when the API key has no
+	// access to consolidated order books or names a feed outside its access, and NOT_FOUND for an
+	// unknown feed.
 	Subscribe(*index_aggregated_ob_v1.StreamIndexAggregatedOBRequestV1, StreamIndexAggregatedOBServiceV1_SubscribeServer) error
 	mustEmbedUnimplementedStreamIndexAggregatedOBServiceV1Server()
 }
@@ -2211,7 +2369,15 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type StreamIndexAggregatedOBReplayServiceV1Client interface {
-	// Subscribe
+	// Subscribe sends the stored ticks of the selected feeds over the requested interval, then ends.
+	// Each feed starts at the SNAPSHOT preceding start_time, so the books can be rebuilt by applying
+	// the UPDATEs that follow in order. The interval can start at most 48 hours back (current limit). Fails
+	// with INVALID_ARGUMENT when feed_names is empty, holds a malformed name or is "*" for a key that
+	// may read every feed, or when the interval is missing, inverted or starts too far back;
+	// PERMISSION_DENIED when the API key has no access to consolidated order books or names a feed
+	// outside its access; NOT_FOUND for an unknown feed; FAILED_PRECONDITION when no SNAPSHOT before
+	// the interval is still stored; INTERNAL ("replay failed, please retry") when the history cannot
+	// be read.
 	Subscribe(ctx context.Context, in *index_aggregated_ob_v1.StreamIndexAggregatedOBReplayRequestV1, opts ...grpc.CallOption) (StreamIndexAggregatedOBReplayServiceV1_SubscribeClient, error)
 }
 
@@ -2259,7 +2425,15 @@ func (x *streamIndexAggregatedOBReplayServiceV1SubscribeClient) Recv() (*index_a
 // All implementations must embed UnimplementedStreamIndexAggregatedOBReplayServiceV1Server
 // for forward compatibility
 type StreamIndexAggregatedOBReplayServiceV1Server interface {
-	// Subscribe
+	// Subscribe sends the stored ticks of the selected feeds over the requested interval, then ends.
+	// Each feed starts at the SNAPSHOT preceding start_time, so the books can be rebuilt by applying
+	// the UPDATEs that follow in order. The interval can start at most 48 hours back (current limit). Fails
+	// with INVALID_ARGUMENT when feed_names is empty, holds a malformed name or is "*" for a key that
+	// may read every feed, or when the interval is missing, inverted or starts too far back;
+	// PERMISSION_DENIED when the API key has no access to consolidated order books or names a feed
+	// outside its access; NOT_FOUND for an unknown feed; FAILED_PRECONDITION when no SNAPSHOT before
+	// the interval is still stored; INTERNAL ("replay failed, please retry") when the history cannot
+	// be read.
 	Subscribe(*index_aggregated_ob_v1.StreamIndexAggregatedOBReplayRequestV1, StreamIndexAggregatedOBReplayServiceV1_SubscribeServer) error
 	mustEmbedUnimplementedStreamIndexAggregatedOBReplayServiceV1Server()
 }
@@ -2331,7 +2505,12 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type StreamIndexOBRateServiceV1Client interface {
-	// Subscribe
+	// Subscribe streams every value of the selected rates as it is published, until the client cancels
+	// the call. It sends no history: use StreamIndexOBRateReplayServiceV1 for that. The calculation
+	// behind each value (detail) is sent only when the request sets detail. Order-book rates need their
+	// own access, separate from index_v1. Fails with INVALID_ARGUMENT when index_codes is empty or holds
+	// a malformed code, PERMISSION_DENIED when the API key has no access to order-book rates or names a
+	// code outside its access, and NOT_FOUND for an unknown index code.
 	Subscribe(ctx context.Context, in *index_ob_rate_v1.StreamIndexOBRateRequestV1, opts ...grpc.CallOption) (StreamIndexOBRateServiceV1_SubscribeClient, error)
 }
 
@@ -2379,7 +2558,12 @@ func (x *streamIndexOBRateServiceV1SubscribeClient) Recv() (*index_ob_rate_v1.St
 // All implementations must embed UnimplementedStreamIndexOBRateServiceV1Server
 // for forward compatibility
 type StreamIndexOBRateServiceV1Server interface {
-	// Subscribe
+	// Subscribe streams every value of the selected rates as it is published, until the client cancels
+	// the call. It sends no history: use StreamIndexOBRateReplayServiceV1 for that. The calculation
+	// behind each value (detail) is sent only when the request sets detail. Order-book rates need their
+	// own access, separate from index_v1. Fails with INVALID_ARGUMENT when index_codes is empty or holds
+	// a malformed code, PERMISSION_DENIED when the API key has no access to order-book rates or names a
+	// code outside its access, and NOT_FOUND for an unknown index code.
 	Subscribe(*index_ob_rate_v1.StreamIndexOBRateRequestV1, StreamIndexOBRateServiceV1_SubscribeServer) error
 	mustEmbedUnimplementedStreamIndexOBRateServiceV1Server()
 }
@@ -2451,7 +2635,13 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type StreamIndexOBRateReplayServiceV1Client interface {
-	// Subscribe
+	// Subscribe sends the stored values of the selected rates over the requested interval, then ends.
+	// The interval can start at most 48 hours back (current limit). detail is sent only when the request sets
+	// it. Fails with INVALID_ARGUMENT when index_codes is empty, holds a malformed code or is "*" for a
+	// key that may read every code, or when the interval is missing, inverted or starts too far back;
+	// PERMISSION_DENIED when the API key has no access to order-book rates or names a code outside its
+	// access; NOT_FOUND for an unknown index code; INTERNAL ("replay failed, please retry") when the
+	// history cannot be read.
 	Subscribe(ctx context.Context, in *index_ob_rate_v1.StreamIndexOBRateReplayRequestV1, opts ...grpc.CallOption) (StreamIndexOBRateReplayServiceV1_SubscribeClient, error)
 }
 
@@ -2499,7 +2689,13 @@ func (x *streamIndexOBRateReplayServiceV1SubscribeClient) Recv() (*index_ob_rate
 // All implementations must embed UnimplementedStreamIndexOBRateReplayServiceV1Server
 // for forward compatibility
 type StreamIndexOBRateReplayServiceV1Server interface {
-	// Subscribe
+	// Subscribe sends the stored values of the selected rates over the requested interval, then ends.
+	// The interval can start at most 48 hours back (current limit). detail is sent only when the request sets
+	// it. Fails with INVALID_ARGUMENT when index_codes is empty, holds a malformed code or is "*" for a
+	// key that may read every code, or when the interval is missing, inverted or starts too far back;
+	// PERMISSION_DENIED when the API key has no access to order-book rates or names a code outside its
+	// access; NOT_FOUND for an unknown index code; INTERNAL ("replay failed, please retry") when the
+	// history cannot be read.
 	Subscribe(*index_ob_rate_v1.StreamIndexOBRateReplayRequestV1, StreamIndexOBRateReplayServiceV1_SubscribeServer) error
 	mustEmbedUnimplementedStreamIndexOBRateReplayServiceV1Server()
 }
@@ -2571,7 +2767,12 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type StreamConstantDurationIndicesServiceV1Client interface {
-	// Subscribe
+	// Subscribe streams the values of the selected indices. Without an interval it streams live values
+	// as they are published, until the client cancels the call; with one it replays the values of that
+	// period, then ends. Fails with FAILED_PRECONDITION when index_code is empty, names an unknown index,
+	// or asks for a publication the index does not have, and with PERMISSION_DENIED when the API key has
+	// no access to constant duration indices, to one of the codes, or to a requested publication. An
+	// invalid interval fails the call with a message giving the reason.
 	Subscribe(ctx context.Context, in *constant_duration_indices_v1.StreamConstantDurationIndicesServiceRequestV1, opts ...grpc.CallOption) (StreamConstantDurationIndicesServiceV1_SubscribeClient, error)
 }
 
@@ -2619,7 +2820,12 @@ func (x *streamConstantDurationIndicesServiceV1SubscribeClient) Recv() (*constan
 // All implementations must embed UnimplementedStreamConstantDurationIndicesServiceV1Server
 // for forward compatibility
 type StreamConstantDurationIndicesServiceV1Server interface {
-	// Subscribe
+	// Subscribe streams the values of the selected indices. Without an interval it streams live values
+	// as they are published, until the client cancels the call; with one it replays the values of that
+	// period, then ends. Fails with FAILED_PRECONDITION when index_code is empty, names an unknown index,
+	// or asks for a publication the index does not have, and with PERMISSION_DENIED when the API key has
+	// no access to constant duration indices, to one of the codes, or to a requested publication. An
+	// invalid interval fails the call with a message giving the reason.
 	Subscribe(*constant_duration_indices_v1.StreamConstantDurationIndicesServiceRequestV1, StreamConstantDurationIndicesServiceV1_SubscribeServer) error
 	mustEmbedUnimplementedStreamConstantDurationIndicesServiceV1Server()
 }
@@ -2691,7 +2897,12 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type StreamCompositeIndicesServiceV1Client interface {
-	// Subscribe
+	// Subscribe streams the values of the selected indices. Without an interval it streams live values
+	// as they are published, until the client cancels the call; with one it replays the values of that
+	// period, then ends. Fails with FAILED_PRECONDITION when index_code is empty, names an unknown index,
+	// or asks for a publication the index does not have, and with PERMISSION_DENIED when the API key has
+	// no access to composite indices, to one of the codes, or to a requested publication. An invalid
+	// interval fails the call with a message giving the reason.
 	Subscribe(ctx context.Context, in *composite_indices_v1.StreamCompositeIndicesServiceRequestV1, opts ...grpc.CallOption) (StreamCompositeIndicesServiceV1_SubscribeClient, error)
 }
 
@@ -2739,7 +2950,12 @@ func (x *streamCompositeIndicesServiceV1SubscribeClient) Recv() (*composite_indi
 // All implementations must embed UnimplementedStreamCompositeIndicesServiceV1Server
 // for forward compatibility
 type StreamCompositeIndicesServiceV1Server interface {
-	// Subscribe
+	// Subscribe streams the values of the selected indices. Without an interval it streams live values
+	// as they are published, until the client cancels the call; with one it replays the values of that
+	// period, then ends. Fails with FAILED_PRECONDITION when index_code is empty, names an unknown index,
+	// or asks for a publication the index does not have, and with PERMISSION_DENIED when the API key has
+	// no access to composite indices, to one of the codes, or to a requested publication. An invalid
+	// interval fails the call with a message giving the reason.
 	Subscribe(*composite_indices_v1.StreamCompositeIndicesServiceRequestV1, StreamCompositeIndicesServiceV1_SubscribeServer) error
 	mustEmbedUnimplementedStreamCompositeIndicesServiceV1Server()
 }
@@ -2811,7 +3027,12 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type StreamStakingRatesServiceV1Client interface {
-	// Subscribe
+	// Subscribe streams the publications of the selected staking rates. Without an interval it
+	// streams live publications until the client cancels the call; with one it replays the stored
+	// publications of that period, then ends. Fails with FAILED_PRECONDITION when index_code is
+	// empty, names an unknown staking rate or a kind of publication it does not have, and with
+	// PERMISSION_DENIED when the API key has no access to staking rates, to one of the rates or
+	// to the requested kinds.
 	Subscribe(ctx context.Context, in *staking_rates_v1.StreamStakingRatesServiceRequestV1, opts ...grpc.CallOption) (StreamStakingRatesServiceV1_SubscribeClient, error)
 }
 
@@ -2859,7 +3080,12 @@ func (x *streamStakingRatesServiceV1SubscribeClient) Recv() (*staking_rates_v1.S
 // All implementations must embed UnimplementedStreamStakingRatesServiceV1Server
 // for forward compatibility
 type StreamStakingRatesServiceV1Server interface {
-	// Subscribe
+	// Subscribe streams the publications of the selected staking rates. Without an interval it
+	// streams live publications until the client cancels the call; with one it replays the stored
+	// publications of that period, then ends. Fails with FAILED_PRECONDITION when index_code is
+	// empty, names an unknown staking rate or a kind of publication it does not have, and with
+	// PERMISSION_DENIED when the API key has no access to staking rates, to one of the rates or
+	// to the requested kinds.
 	Subscribe(*staking_rates_v1.StreamStakingRatesServiceRequestV1, StreamStakingRatesServiceV1_SubscribeServer) error
 	mustEmbedUnimplementedStreamStakingRatesServiceV1Server()
 }
@@ -2931,7 +3157,12 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type StreamCantonOracleServiceV2Client interface {
-	// Subscribe
+	// Subscribe streams a signed quote for every price update of the selected feeds on the selected network,
+	// until the client cancels the call. It sends no history and no heartbeat: only updates from the moment the
+	// call starts, and nothing while no feed updates. Fails with INVALID_ARGUMENT when network is not "mainnet"
+	// or "testnet", feeds is empty or too long, or a feed has an unknown category or an empty id; with
+	// PERMISSION_DENIED when the API key has no Canton oracle access (or no NAV oracle access, for "nav" feeds);
+	// with UNAVAILABLE when the network is not offered.
 	Subscribe(ctx context.Context, in *canton_oracle_v2.StreamCantonOracleServiceRequestV2, opts ...grpc.CallOption) (StreamCantonOracleServiceV2_SubscribeClient, error)
 }
 
@@ -2979,7 +3210,12 @@ func (x *streamCantonOracleServiceV2SubscribeClient) Recv() (*canton_oracle_v2.S
 // All implementations must embed UnimplementedStreamCantonOracleServiceV2Server
 // for forward compatibility
 type StreamCantonOracleServiceV2Server interface {
-	// Subscribe
+	// Subscribe streams a signed quote for every price update of the selected feeds on the selected network,
+	// until the client cancels the call. It sends no history and no heartbeat: only updates from the moment the
+	// call starts, and nothing while no feed updates. Fails with INVALID_ARGUMENT when network is not "mainnet"
+	// or "testnet", feeds is empty or too long, or a feed has an unknown category or an empty id; with
+	// PERMISSION_DENIED when the API key has no Canton oracle access (or no NAV oracle access, for "nav" feeds);
+	// with UNAVAILABLE when the network is not offered.
 	Subscribe(*canton_oracle_v2.StreamCantonOracleServiceRequestV2, StreamCantonOracleServiceV2_SubscribeServer) error
 	mustEmbedUnimplementedStreamCantonOracleServiceV2Server()
 }
@@ -3051,7 +3287,12 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type StreamEvmOracleServiceV1Client interface {
-	// Subscribe
+	// Subscribe streams a signed price for every price update of the selected instruments, until the client
+	// cancels the call. It sends no history and no heartbeat: only updates from the moment the call starts, and
+	// nothing while an instrument's market is closed, so enable gRPC keepalive to hold an idle stream open.
+	// Fails with INVALID_ARGUMENT when blockchain or instrument_ids is empty or instrument_ids is too long; with
+	// NOT_FOUND for an unknown blockchain or instrument; with PERMISSION_DENIED when the API key has no EVM oracle
+	// access or its grant does not cover the blockchain or an instrument.
 	Subscribe(ctx context.Context, in *evm_oracle_v1.StreamEvmOracleServiceRequestV1, opts ...grpc.CallOption) (StreamEvmOracleServiceV1_SubscribeClient, error)
 }
 
@@ -3099,7 +3340,12 @@ func (x *streamEvmOracleServiceV1SubscribeClient) Recv() (*evm_oracle_v1.StreamE
 // All implementations must embed UnimplementedStreamEvmOracleServiceV1Server
 // for forward compatibility
 type StreamEvmOracleServiceV1Server interface {
-	// Subscribe
+	// Subscribe streams a signed price for every price update of the selected instruments, until the client
+	// cancels the call. It sends no history and no heartbeat: only updates from the moment the call starts, and
+	// nothing while an instrument's market is closed, so enable gRPC keepalive to hold an idle stream open.
+	// Fails with INVALID_ARGUMENT when blockchain or instrument_ids is empty or instrument_ids is too long; with
+	// NOT_FOUND for an unknown blockchain or instrument; with PERMISSION_DENIED when the API key has no EVM oracle
+	// access or its grant does not cover the blockchain or an instrument.
 	Subscribe(*evm_oracle_v1.StreamEvmOracleServiceRequestV1, StreamEvmOracleServiceV1_SubscribeServer) error
 	mustEmbedUnimplementedStreamEvmOracleServiceV1Server()
 }
@@ -3171,7 +3417,10 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type StreamLiquidationEventsServiceV1Client interface {
-	// Subscribe
+	// Subscribe streams every liquidation on the selected instruments as it is reported, until the
+	// client cancels the call. It sends no history: only liquidations from the moment the call starts.
+	// Fails with PERMISSION_DENIED when the API key has no access to liquidation events or the
+	// instrument criteria is empty.
 	Subscribe(ctx context.Context, in *liquidation_events_v1.StreamLiquidationEventsRequestV1, opts ...grpc.CallOption) (StreamLiquidationEventsServiceV1_SubscribeClient, error)
 }
 
@@ -3219,7 +3468,10 @@ func (x *streamLiquidationEventsServiceV1SubscribeClient) Recv() (*liquidation_e
 // All implementations must embed UnimplementedStreamLiquidationEventsServiceV1Server
 // for forward compatibility
 type StreamLiquidationEventsServiceV1Server interface {
-	// Subscribe
+	// Subscribe streams every liquidation on the selected instruments as it is reported, until the
+	// client cancels the call. It sends no history: only liquidations from the moment the call starts.
+	// Fails with PERMISSION_DENIED when the API key has no access to liquidation events or the
+	// instrument criteria is empty.
 	Subscribe(*liquidation_events_v1.StreamLiquidationEventsRequestV1, StreamLiquidationEventsServiceV1_SubscribeServer) error
 	mustEmbedUnimplementedStreamLiquidationEventsServiceV1Server()
 }

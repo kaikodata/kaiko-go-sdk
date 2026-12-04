@@ -22,12 +22,15 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// StreamAggregatesOHLCVRequestV1
+// StreamAggregatesOHLCVRequestV1 selects the instruments and the candle interval to stream.
 type StreamAggregatesOHLCVRequestV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// InstrumentCriteria is instrument exchange, class and code, wildcard (*) can be used.
+	// Instruments to stream, for example exchange "cbse", class "spot", code "btc-usd".
+	// Required; wildcards and lists are allowed (see InstrumentCriteria).
 	InstrumentCriteria *core.InstrumentCriteria `protobuf:"bytes,1,opt,name=instrument_criteria,json=instrumentCriteria,proto3" json:"instrument_criteria,omitempty"`
-	// Aggregate value (1s, 1m, 1h).
+	// Candle interval, for example "1s", "1m" or "1h". The API key must have access to it.
+	// Only candles of exactly this interval are sent: an interval Kaiko does not compute
+	// is not rejected, the stream just stays silent.
 	Aggregate     string `protobuf:"bytes,2,opt,name=aggregate,proto3" json:"aggregate,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

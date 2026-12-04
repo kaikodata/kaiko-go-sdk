@@ -22,24 +22,26 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// StreamDerivativesInstrumentMetricsResponseV1 derivatives v1 response.
+// StreamDerivativesInstrumentMetricsResponseV1 is one value of one metric (for example the mark
+// price or the open interest) of one derivatives instrument. The stream sends one message per value.
 type StreamDerivativesInstrumentMetricsResponseV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Value of the commodity.
+	// The metric's value, as a string; usually a decimal number such as "0.0001".
 	Value string `protobuf:"bytes,1,opt,name=value,proto3" json:"value,omitempty"`
-	// Legacy symbol.
+	// Kaiko's legacy symbol for the instrument, derived from the exchange's own symbol. It is not the
+	// instrument code used in the request.
 	LegacySymbol string `protobuf:"bytes,2,opt,name=legacy_symbol,json=legacySymbol,proto3" json:"legacy_symbol,omitempty"`
-	// Exchange.
+	// Instrument exchange code, for example "drbt" (Deribit).
 	Exchange string `protobuf:"bytes,3,opt,name=exchange,proto3" json:"exchange,omitempty"`
-	// Commodity.
+	// Name of the metric, for example "mark_price", "open_interest" or "funding_rate".
 	// See https://docs.kaiko.com/v/kaiko-rest-api/market-data/derivatives/derivatives-metrics/risk#fields
 	// and https://docs.kaiko.com/v/kaiko-rest-api/market-data/derivatives/derivatives-metrics/price#fields.
 	Commodity string `protobuf:"bytes,4,opt,name=commodity,proto3" json:"commodity,omitempty"`
-	// Kind of commodity (price of risk).
+	// Family of the metric: price or risk.
 	CommodityKind StreamDerivativesInstrumentCommodityKindV1 `protobuf:"varint,5,opt,name=commodity_kind,json=commodityKind,proto3,enum=kaikosdk.StreamDerivativesInstrumentCommodityKindV1" json:"commodity_kind,omitempty"`
-	// Timestamp of collection (event entered Kaiko's infrastructure), before nomalization.
+	// When Kaiko received the value from the exchange.
 	TsCollection *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=ts_collection,json=tsCollection,proto3" json:"ts_collection,omitempty"`
-	// Event generation timestamp (event created by Kaiko), after normalization.
+	// When Kaiko published this message.
 	TsEvent *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=ts_event,json=tsEvent,proto3" json:"ts_event,omitempty"`
 	// Time the exchange gives for this value, when it gives one. Unset when the exchange publishes no time
 	// for this metric: it is never filled with the collection time.

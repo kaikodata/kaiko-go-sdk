@@ -22,19 +22,23 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// StreamAggregatedQuoteRequestV2
+// StreamAggregatedQuoteRequestV2 selects the instruments to price, across all exchanges that list
+// them, and whether to stream live values or replay a time range.
 type StreamAggregatedQuoteRequestV2 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Instrument class. See https://docs.kaiko.com/?python#instruments.
+	// Instrument class, for example "spot". Same syntax as InstrumentCriteria.instrument_class.
 	InstrumentClass string `protobuf:"bytes,1,opt,name=instrument_class,json=instrumentClass,proto3" json:"instrument_class,omitempty"`
-	// Instrument code. See https://docs.kaiko.com/?python#instruments.
+	// Instrument code, for example "btc-usd". Same syntax as InstrumentCriteria.code (lists and
+	// globs such as "btc-*" are allowed).
 	Code string `protobuf:"bytes,2,opt,name=code,proto3" json:"code,omitempty"`
-	// Data interval. For historical data only.
+	// Leave unset to stream live values. Set it to replay history instead: start_time and end_time
+	// are both required and start_time must not be after end_time (INVALID_ARGUMENT otherwise).
+	// The replay sends one round of values per update step from start_time, then the stream ends.
 	Interval *core.DataInterval `protobuf:"bytes,3,opt,name=interval,proto3" json:"interval,omitempty"`
-	// Whether to add an additionnal data point including all exchanges covered by Kaiko Top Of Book Stream for computation.
-	// This should be used whenever an asset is not part of the vetted list.
-	// Beware that exchange vetted list changes every quarter, so if there is only 1 exchange covering this asset,
-	// you should use `unvetted` as backup to `vetted` to always have a price.
+	// When true, each message also carries `unvetted`: the same value computed from every exchange
+	// Kaiko collects top of book from, not only the vetted ones. Use it when an asset is not
+	// covered by the vetted exchange list. The vetted list changes every quarter, so if only one
+	// exchange covers this asset, use `unvetted` as backup to `vetted` to always have a price.
 	IncludeUnvettedPrice bool `protobuf:"varint,4,opt,name=include_unvetted_price,json=includeUnvettedPrice,proto3" json:"include_unvetted_price,omitempty"`
 	unknownFields        protoimpl.UnknownFields
 	sizeCache            protoimpl.SizeCache

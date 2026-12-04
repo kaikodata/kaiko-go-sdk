@@ -22,12 +22,19 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// DataInterval
+// DataInterval is a time range. In a request, it is the range of past data to replay: on a stream that also
+// serves live data, leaving it unset streams live data instead, while a replay service requires it. In a
+// response, it is the time window a value was computed over. In JSON (REST), each bound is an RFC 3339
+// string such as "2024-01-01T00:00:00Z".
+//
+// For a replay, both bounds are required and start_time must not be after end_time, otherwise the call
+// fails with INVALID_ARGUMENT. Most streams also limit how far back start_time may go, and fail with
+// INVALID_ARGUMENT beyond that limit.
 type DataInterval struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Starting time (inclusive, ISO 8601 for REST).
+	// Start of the range; inclusive in a replay.
 	StartTime *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=start_time,json=startTime,proto3" json:"start_time,omitempty"`
-	// Ending time (exclusive, ISO 8601 for REST).
+	// End of the range. Exclusive in most replays; some streams also return data stamped exactly at end_time.
 	EndTime       *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=end_time,json=endTime,proto3" json:"end_time,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

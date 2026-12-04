@@ -22,38 +22,42 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// StreamIvSviParametersResponseV1 is IV SVI paramater stream response.
+// StreamIvSviParametersResponseV1 is the implied volatility smile of one option expiry, as SVI
+// jump-wings parameters calibrated by Kaiko on the options of the listed exchanges. The stream
+// sends one message per expiry each time Kaiko computes the parameters.
+// All the numeric parameters are strings holding a decimal number, possibly in exponent
+// notation (for example "0.5123" or "1.2e-05").
 type StreamIvSviParametersResponseV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Start time of the calculation window used.
+	// Start of the window of market data the calibration used.
 	DataStartTime *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=data_start_time,json=dataStartTime,proto3" json:"data_start_time,omitempty"`
-	// End time of the calculation window used.
+	// End of the window of market data the calibration used.
 	DataEndTime *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=data_end_time,json=dataEndTime,proto3" json:"data_end_time,omitempty"`
-	// Expiry date of the instrument.
+	// Expiry of the options this smile is calibrated on.
 	Expiry *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=expiry,proto3" json:"expiry,omitempty"`
-	// Exchanges included.
+	// Exchanges whose options were used, for example ["drbt"].
 	Exchanges []string `protobuf:"bytes,4,rep,name=exchanges,proto3" json:"exchanges,omitempty"`
-	// Base asset.
+	// Base asset, for example "btc".
 	Base string `protobuf:"bytes,5,opt,name=base,proto3" json:"base,omitempty"`
-	// Quote asset.
+	// Quote asset, for example "usd".
 	Quote string `protobuf:"bytes,6,opt,name=quote,proto3" json:"quote,omitempty"`
-	// Time to expiry.
+	// Time left until expiry.
 	TimeToExpiry string `protobuf:"bytes,7,opt,name=time_to_expiry,json=timeToExpiry,proto3" json:"time_to_expiry,omitempty"`
-	// ATM implied variance.
+	// At-the-money implied variance.
 	AtmImpliedVariance string `protobuf:"bytes,8,opt,name=atm_implied_variance,json=atmImpliedVariance,proto3" json:"atm_implied_variance,omitempty"`
-	// ATM skew.
+	// At-the-money skew.
 	AtmSkew string `protobuf:"bytes,9,opt,name=atm_skew,json=atmSkew,proto3" json:"atm_skew,omitempty"`
-	// Left slope of IV smile.
+	// Slope of the left (put) wing of the smile.
 	LeftSlope string `protobuf:"bytes,10,opt,name=left_slope,json=leftSlope,proto3" json:"left_slope,omitempty"`
-	// Right slope of IV smile.
+	// Slope of the right (call) wing of the smile.
 	RightSlope string `protobuf:"bytes,11,opt,name=right_slope,json=rightSlope,proto3" json:"right_slope,omitempty"`
-	// Min implied variance.
+	// Minimum implied variance across the smile.
 	MinImpliedVariance string `protobuf:"bytes,12,opt,name=min_implied_variance,json=minImpliedVariance,proto3" json:"min_implied_variance,omitempty"`
-	// Current spot.
+	// Price of the base asset in the quote asset used for the calibration.
 	CurrentSpot string `protobuf:"bytes,13,opt,name=current_spot,json=currentSpot,proto3" json:"current_spot,omitempty"`
-	// Interest rate.
+	// Interest rate used for the calibration.
 	InterestRate string `protobuf:"bytes,14,opt,name=interest_rate,json=interestRate,proto3" json:"interest_rate,omitempty"`
-	// Event generation timestamp (event created by Kaiko), after normalization.
+	// When Kaiko published this message.
 	TsEvent       *timestamppb.Timestamp `protobuf:"bytes,15,opt,name=ts_event,json=tsEvent,proto3" json:"ts_event,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

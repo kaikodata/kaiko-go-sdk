@@ -21,17 +21,19 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// StreamMarketUpdateCommodity allows selecting kind of market update wanted.
+// StreamMarketUpdateCommodity is a kind of market data carried by the market update stream:
+// trades, best bid and ask, or the full order book.
 type StreamMarketUpdateCommodity int32
 
 const (
-	// Unknown commodity.
+	// Not a kind of data: requesting it selects nothing.
 	StreamMarketUpdateCommodity_SMUC_UNKNOWN StreamMarketUpdateCommodity = 0
-	// TRADE commodity.
+	// Trades, one message per trade (update types TRADE_BUY, TRADE_SELL, TRADE_UNKNOWN).
 	StreamMarketUpdateCommodity_SMUC_TRADE StreamMarketUpdateCommodity = 1
-	// TOP_OF_BOOK commodity.
+	// Top of book: each change of the best bid or best ask (update types BEST_BID, BEST_ASK).
 	StreamMarketUpdateCommodity_SMUC_TOP_OF_BOOK StreamMarketUpdateCommodity = 2
-	// FULL_ORDER_BOOK commodity.
+	// Full order book: snapshots, then changes to individual ask and bid levels
+	// (update types SNAPSHOT, FORCE_SNAPSHOT, UPDATED_ASK, UPDATED_BID).
 	StreamMarketUpdateCommodity_SMUC_FULL_ORDER_BOOK StreamMarketUpdateCommodity = 3
 )
 

@@ -23,18 +23,16 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// Commodity is the publication type of a compute-index datapoint. Nested in the
-// message so its value names (SIC_*) scope to this message and don't collide
-// with the crypto StreamIndexCommodity's SIC_* values in the shared kaikosdk
-// package.
+// Commodity is the kind of publication of the datapoint. Nested in the message so its value
+// names do not collide with those of StreamIndexCommodity.
 type StreamComputeIndexServiceResponseV1_Commodity int32
 
 const (
-	// Unknown commodity.
+	// Not set.
 	StreamComputeIndexServiceResponseV1_SIC_UNKNOWN StreamComputeIndexServiceResponseV1_Commodity = 0
-	// Real-time commodity.
+	// Real-time publications, computed at each of the index's regular ticks.
 	StreamComputeIndexServiceResponseV1_SIC_REAL_TIME StreamComputeIndexServiceResponseV1_Commodity = 1
-	// Hourly fixing commodity (reserved for the fixing work; not yet emitted).
+	// Fixing publications, made once at the index's fixing time.
 	StreamComputeIndexServiceResponseV1_SIC_HOURLY_FIXING StreamComputeIndexServiceResponseV1_Commodity = 2
 )
 
@@ -79,13 +77,13 @@ func (StreamComputeIndexServiceResponseV1_Commodity) EnumDescriptor() ([]byte, [
 	return file_sdk_stream_compute_index_v1_response_proto_rawDescGZIP(), []int{4, 0}
 }
 
-// ComputeIndexBaseAsset is a base asset in the computation. Compute indices are
-// single-asset (one entry, weight 1); the list mirrors the crypto shape.
+// ComputeIndexBaseAsset is the asset a compute index prices. Compute indices are single-asset:
+// one entry, weight 1.
 type ComputeIndexBaseAsset struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Asset, for example "h100_st".
+	// Asset code, for example "h100_st".
 	Asset string `protobuf:"bytes,1,opt,name=asset,proto3" json:"asset,omitempty"`
-	// Weight (always 1 for single-asset compute indices).
+	// Weight of the asset; always 1.
 	Weight        float64 `protobuf:"fixed64,2,opt,name=weight,proto3" json:"weight,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -135,21 +133,19 @@ func (x *ComputeIndexBaseAsset) GetWeight() float64 {
 	return 0
 }
 
-// ComputeIndexBucket is one partition's contribution to the value: its
-// volume-weighted median price, summed volume and observation count. This is the
-// crypto per-partition breakdown flattened to the top level (compute is
-// single-asset, so the percentages[]/pairs[] wrappers are dropped).
+// ComputeIndexBucket is one time slice (partition) of the calculation window and its
+// contribution to the value. Only slices with observations are listed.
 type ComputeIndexBucket struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Partition index within the window (0 = oldest).
+	// Position of the slice in the window, 0 for the oldest.
 	Partition uint32 `protobuf:"varint,1,opt,name=partition,proto3" json:"partition,omitempty"`
-	// The partition's volume-weighted median price.
+	// The slice's volume-weighted median price, in USD.
 	Price float64 `protobuf:"fixed64,2,opt,name=price,proto3" json:"price,omitempty"`
-	// Summed volume (amount) of the partition's observations.
+	// Total volume of the slice's observations.
 	Volume float64 `protobuf:"fixed64,3,opt,name=volume,proto3" json:"volume,omitempty"`
-	// Number of observations in the partition.
+	// Number of observations in the slice.
 	Count uint32 `protobuf:"varint,4,opt,name=count,proto3" json:"count,omitempty"`
-	// The underlying trade this partition's volume-weighted median resolves to.
+	// The observation the slice's volume-weighted median price comes from.
 	UnderlyingTrade *ComputeIndexUnderlyingTrade `protobuf:"bytes,5,opt,name=underlying_trade,json=underlyingTrade,proto3" json:"underlying_trade,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
@@ -220,18 +216,17 @@ func (x *ComputeIndexBucket) GetUnderlyingTrade() *ComputeIndexUnderlyingTrade {
 	return nil
 }
 
-// ComputeIndexUnderlyingTrade is the provenance of the single underlying tick a
-// partition's volume-weighted median resolves to.
+// ComputeIndexUnderlyingTrade is the single observation a slice's volume-weighted median price
+// comes from.
 type ComputeIndexUnderlyingTrade struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The underlying data provider the tick was aggregated from (provider_id).
+	// Code of the data provider the observation comes from.
 	Exchange string `protobuf:"bytes,1,opt,name=exchange,proto3" json:"exchange,omitempty"`
-	// The tick's volume (amount / weight).
+	// Volume of the observation.
 	Volume float64 `protobuf:"fixed64,2,opt,name=volume,proto3" json:"volume,omitempty"`
-	// The tick's synthetic id.
+	// Identifier Kaiko gives the observation.
 	Id string `protobuf:"bytes,3,opt,name=id,proto3" json:"id,omitempty"`
-	// The tick's observation time (the raw observed_at, presented as datetime for
-	// JSON-shape parity with the other endpoints).
+	// When the observation was made.
 	Datetime      *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=datetime,proto3" json:"datetime,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -295,15 +290,14 @@ func (x *ComputeIndexUnderlyingTrade) GetDatetime() *timestamppb.Timestamp {
 	return nil
 }
 
-// ComputeIndexFallbackInfo describes whether the value is a forward-filled
-// (fallback) value.
+// ComputeIndexFallbackInfo says whether the value is carried forward from an earlier datapoint.
 type ComputeIndexFallbackInfo struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Whether the value was carried forward because the window had no observations
-	// (true) or freshly computed from live data (false).
+	// True when the window had no observations and the last computed value is carried forward;
+	// false when the value is computed from this window, or there is no value.
 	FallbackUsed bool `protobuf:"varint,1,opt,name=fallback_used,json=fallbackUsed,proto3" json:"fallback_used,omitempty"`
-	// fallback_timestamp is the ts_event of the last-good datapoint whose value is
-	// being carried forward. Set only when fallback_used is true.
+	// ts_event of the earlier datapoint whose value is carried forward. Set only when
+	// fallback_used is true.
 	FallbackTimestamp *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=fallback_timestamp,json=fallbackTimestamp,proto3" json:"fallback_timestamp,omitempty"`
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
@@ -353,37 +347,39 @@ func (x *ComputeIndexFallbackInfo) GetFallbackTimestamp() *timestamppb.Timestamp
 	return nil
 }
 
-// StreamComputeIndexServiceResponseV1 is one computed compute-index datapoint,
-// aligned to the Kaiko crypto single-asset rate output (index_v1).
+// StreamComputeIndexServiceResponseV1 is one datapoint of a compute index: its value
+// for one calculation window, shaped like the single-asset index rate (StreamIndexServiceResponseV1).
+// No stream service of this SDK sends it yet.
 type StreamComputeIndexServiceResponseV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Index code, for example "KK_CMP_H100_ST_2SECTICK".
 	IndexCode string `protobuf:"bytes,1,opt,name=index_code,json=indexCode,proto3" json:"index_code,omitempty"`
-	// Publication type.
+	// Kind of publication: real-time tick or fixing.
 	Commodity StreamComputeIndexServiceResponseV1_Commodity `protobuf:"varint,2,opt,name=commodity,proto3,enum=kaikosdk.StreamComputeIndexServiceResponseV1_Commodity" json:"commodity,omitempty"`
-	// Calculation window.
+	// Calculation window: the value is computed from the observations between start_time and
+	// end_time.
 	Interval *core.DataInterval `protobuf:"bytes,3,opt,name=interval,proto3" json:"interval,omitempty"`
-	// Quote currency; always "usd" for compute.
+	// Quote currency of the value; always "usd".
 	Quote string `protobuf:"bytes,4,opt,name=quote,proto3" json:"quote,omitempty"`
-	// Base asset(s); always a single asset at weight 1.
+	// The asset priced: always one entry, weight 1.
 	Bases []*ComputeIndexBaseAsset `protobuf:"bytes,5,rep,name=bases,proto3" json:"bases,omitempty"`
-	// Source exchange code(s), for example "sqrt" (Squaretower).
+	// Code of the data provider, for example "sqrt" (Squaretower).
 	Exchanges []string `protobuf:"bytes,6,rep,name=exchanges,proto3" json:"exchanges,omitempty"`
-	// The index value (VWM + TWAP over the window). optional: omitted on a
-	// sentinel (no value this window); present on real datapoints and fallbacks.
+	// The index value, in USD: the time-weighted average of the slices' volume-weighted median
+	// prices. Unset when the window has no observations and no value is carried forward.
 	Price *float64 `protobuf:"fixed64,7,opt,name=price,proto3,oneof" json:"price,omitempty"`
 	// Methodology used, for example "vwm_twap".
 	Methodology string `protobuf:"bytes,8,opt,name=methodology,proto3" json:"methodology,omitempty"`
-	// Per-partition breakdown, most-recent partition first.
+	// Breakdown by time slice, most recent first. Empty when the value is carried forward or unset.
 	Buckets []*ComputeIndexBucket `protobuf:"bytes,9,rep,name=buckets,proto3" json:"buckets,omitempty"`
-	// Whether the value is a forward-filled/fallback value.
+	// Whether the value is carried forward from an earlier datapoint.
 	FallbackInfo *ComputeIndexFallbackInfo `protobuf:"bytes,10,opt,name=fallback_info,json=fallbackInfo,proto3" json:"fallback_info,omitempty"`
-	// Event generation timestamp: the datapoint's canonical time (end of the
-	// calculation window).
+	// The datapoint's time: the end of the calculation window.
 	TsEvent *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=ts_event,json=tsEvent,proto3" json:"ts_event,omitempty"`
-	// Sequence ID for the event, sortable in lexicographic order. Empty in preprod.
+	// Identifier of the datapoint, sortable as a plain string (lexicographic order). Empty today.
 	SequenceId string `protobuf:"bytes,12,opt,name=sequence_id,json=sequenceId,proto3" json:"sequence_id,omitempty"`
-	// Last internal ingest date used for the computation (data-freshness marker).
+	// Latest time Kaiko stored any of the observations used. On a datapoint without a value of its
+	// own, the time of the last computed one; unset if there is none.
 	LastIngestTime *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=last_ingest_time,json=lastIngestTime,proto3" json:"last_ingest_time,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache

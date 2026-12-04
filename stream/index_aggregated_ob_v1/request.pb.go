@@ -22,15 +22,16 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// StreamIndexAggregatedOBRequestV1 is the request message for the consolidated
-// order book stream.
+// StreamIndexAggregatedOBRequestV1 selects the consolidated order books to stream live.
 type StreamIndexAggregatedOBRequestV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Names of the consolidated feeds to subscribe to, for example "BTCUSD_1".
+	// Names of the consolidated feeds to stream, for example "BTCUSD_1", or "*" for every feed
+	// the API key may read. At least one is required; a name is up to 128 letters, digits, '_'
+	// or '-'.
 	//
 	// A feed name rather than an instrument criteria: a consolidated book has no
-	// single exchange, and which exchanges compose it is feed configuration
-	// rather than something a subscriber selects.
+	// single exchange, and which exchanges compose it is set by the feed, not by
+	// the subscriber.
 	FeedNames     []string `protobuf:"bytes,1,rep,name=feed_names,json=feedNames,proto3" json:"feed_names,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -73,13 +74,14 @@ func (x *StreamIndexAggregatedOBRequestV1) GetFeedNames() []string {
 	return nil
 }
 
-// StreamIndexAggregatedOBReplayRequestV1 is the request message for replaying
-// the consolidated order book stream.
+// StreamIndexAggregatedOBReplayRequestV1 selects the consolidated order books to replay, and the period.
 type StreamIndexAggregatedOBReplayRequestV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Names of the consolidated feeds to replay, for example "BTCUSD_1".
+	// Names of the consolidated feeds to replay, for example "BTCUSD_1". At least one is required.
+	// Name them explicitly: "*" is refused when the API key may read every feed.
 	FeedNames []string `protobuf:"bytes,1,rep,name=feed_names,json=feedNames,proto3" json:"feed_names,omitempty"`
-	// Data interval for replay data.
+	// Period to replay. Required: start_time and end_time both set, start_time not after end_time,
+	// and start_time at most 48 hours back (current limit).
 	Interval      *core.DataInterval `protobuf:"bytes,2,opt,name=interval,proto3" json:"interval,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

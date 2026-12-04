@@ -21,15 +21,16 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// StreamIndexCommodity allows selecting kind of index update wanted.
+// StreamIndexCommodity is the kind of publication of an index: its real-time ticks or its fixings.
+// Shared by the index, multi-asset index, forex-converted rate and staking rate streams.
 type StreamIndexCommodity int32
 
 const (
-	// Unknown commodity.
+	// Not set. Rejected in a request.
 	StreamIndexCommodity_SIC_UNKNOWN StreamIndexCommodity = 0
-	// REAL_TIME commodity.
+	// Real-time publications, computed at each of the index's regular ticks.
 	StreamIndexCommodity_SIC_REAL_TIME StreamIndexCommodity = 1
-	// DAILY_FIXING commodity.
+	// Fixing publications, computed at the index's scheduled fixing times.
 	StreamIndexCommodity_SIC_DAILY_FIXING StreamIndexCommodity = 2
 )
 

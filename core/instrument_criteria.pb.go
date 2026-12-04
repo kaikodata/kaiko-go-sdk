@@ -21,14 +21,19 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// InstrumentCriteria
+// InstrumentCriteria selects the instruments a stream sends, by exchange, class and code.
+// All three fields are required: the subscription is rejected when one is empty.
+// Each field takes an exact value, "*" for any value, or a comma-separated list
+// ("cbse,krkn"); code also takes a glob ("btc-*"). The stream only sends the
+// instruments your API key has access to.
 type InstrumentCriteria struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Instrument exchange code, for example "cbse" (Coinbase).
+	// Exchange code, for example "cbse" (Coinbase), "krkn" (Kraken) or "*".
 	Exchange string `protobuf:"bytes,1,opt,name=exchange,proto3" json:"exchange,omitempty"`
-	// Instrument class. See https://docs.kaiko.com/?python#instruments.
+	// Instrument class, for example "spot", "perpetual-future", "future", "option" or "*".
 	InstrumentClass string `protobuf:"bytes,2,opt,name=instrument_class,json=instrumentClass,proto3" json:"instrument_class,omitempty"`
-	// Instrument code. See https://docs.kaiko.com/?python#instruments.
+	// Instrument code, for example "btc-usd", "btc-*" or "*". Codes are listed by the
+	// instruments reference endpoint: https://docs.kaiko.com.
 	Code          string `protobuf:"bytes,3,opt,name=code,proto3" json:"code,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

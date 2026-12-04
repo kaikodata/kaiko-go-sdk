@@ -22,10 +22,11 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// StreamTradesRequestV1
+// StreamTradesRequestV1 selects the instruments whose trades are streamed.
 type StreamTradesRequestV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// InstrumentCriteria is instrument exchange, class and code, wildcard (*) can be used.
+	// Instruments to stream, for example exchange "cbse", class "spot", code "btc-usd".
+	// Required; wildcards and lists are allowed (see InstrumentCriteria).
 	InstrumentCriteria *core.InstrumentCriteria `protobuf:"bytes,1,opt,name=instrument_criteria,json=instrumentCriteria,proto3" json:"instrument_criteria,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache

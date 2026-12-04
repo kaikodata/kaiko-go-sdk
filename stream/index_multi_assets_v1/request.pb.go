@@ -23,14 +23,20 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// StreamIndexServiceRequestV1
+// StreamIndexMultiAssetsServiceRequestV1 selects the multi-asset indices to stream, which of
+// their publications, and whether to stream live or replay a past period.
 type StreamIndexMultiAssetsServiceRequestV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Index code.
+	// Index code to stream. Required. Several codes are given as a comma-separated list; "*" alone
+	// streams every multi-asset index the API key has access to. Every code must be a known
+	// multi-asset index, else the call fails.
 	IndexCode string `protobuf:"bytes,1,opt,name=index_code,json=indexCode,proto3" json:"index_code,omitempty"`
-	// Enum indicating type of feed.
+	// Publications to stream. Empty streams every kind the index publishes. A kind that a listed
+	// index does not publish fails the call, unless index_code is "*"; SIC_UNKNOWN fails it too.
 	Commodities []index_v1.StreamIndexCommodity `protobuf:"varint,2,rep,packed,name=commodities,proto3,enum=kaikosdk.StreamIndexCommodity" json:"commodities,omitempty"`
-	// Data interval. For historical data only.
+	// Unset to stream live publications from now on. Set to replay the publications stored between
+	// start_time and end_time: both are required, start_time must not be after end_time, and it must
+	// be within Kaiko's replay depth (the error states it in days). The stream ends after the replay.
 	Interval      *core.DataInterval `protobuf:"bytes,3,opt,name=interval,proto3" json:"interval,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

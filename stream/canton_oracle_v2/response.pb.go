@@ -21,29 +21,30 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// StreamCantonOracleServiceResponseV2 is one Pull Oracle V2 signed update for exactly one feed. Only
-// `payload` is signed; the routing fields and canonical_hash are not covered by the signature.
+// StreamCantonOracleServiceResponseV2 is one signed quote for one feed, ready to be verified on the Canton ledger.
+// Kaiko signs only `payload`; the other fields are not covered by the signature. To use the quote, submit
+// `payload` and `signature` verbatim to the verifier contract named by `verifier_contract`, disclosing that
+// contract with its `createdEventBlob`. The ledger checks the signature and that the quote has not expired.
 type StreamCantonOracleServiceResponseV2 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// network the payload belongs to; echoes the request.
+	// Canton network the quote is signed for, "mainnet" or "testnet", as requested.
 	Network string `protobuf:"bytes,1,opt,name=network,proto3" json:"network,omitempty"`
-	// feed_category echoes the selector.
+	// Category of the feed, as requested, for example "fx".
 	FeedCategory string `protobuf:"bytes,2,opt,name=feed_category,json=feedCategory,proto3" json:"feed_category,omitempty"`
-	// feed_id is the feed this message belongs to; equals the `feedId` entry of payload.values.
+	// Feed this quote is for, as requested; equal to `payload.feedId`.
 	FeedId string `protobuf:"bytes,3,opt,name=feed_id,json=feedId,proto3" json:"feed_id,omitempty"`
-	// payload is the oracle-signed payload, reconstructed verbatim and re-canonicalised on-ledger.
+	// The signed quote. Submit it unmodified: changing any field breaks the signature.
 	Payload *SignedPayloadV2 `protobuf:"bytes,4,opt,name=payload,proto3" json:"payload,omitempty"`
-	// signature is the hex-encoded DER secp256k1 signature committing to the KDS v0.2 structural
-	// root hash of `payload`: codec "v2-datapoint-hash" when `payload.cost` is unset (free path),
-	// "v2-paid-quote-hash" when it is set (paid path, cost + payee). The signed digest is the
-	// sha256 of the decoded root-hash bytes.
+	// Kaiko's signature of `payload`: a DER-encoded secp256k1 signature, as lowercase hex with no "0x" prefix.
+	// The signed digest is the SHA-256 of the bytes of `canonical_hash` (hex-decoded). The hash follows the
+	// Kaiko Data Standard (KDS) v0.2 codec "v2-datapoint-hash" when `payload.cost` is unset (free quote),
+	// "v2-paid-quote-hash" when it is set (paid quote, which also commits the cost and payee).
 	Signature string `protobuf:"bytes,5,opt,name=signature,proto3" json:"signature,omitempty"`
-	// canonical_hash is the lowercase-hex KDS v0.2 structural root hash of `payload` (the value the
-	// signature commits to), for client-side pre-checks; the verifier always recomputes it on-ledger.
+	// KDS v0.2 structural root hash of `payload`, lowercase hex: the value `signature` commits to. Use it to
+	// check a quote before submitting it; the ledger recomputes it from `payload` and never trusts this field.
 	CanonicalHash string `protobuf:"bytes,6,opt,name=canonical_hash,json=canonicalHash,proto3" json:"canonical_hash,omitempty"`
-	// verifier_contract identifies the verifier contract whose key signed this payload (KaikoQuoteVerifier
-	// when free, KaikoPaidQuoteVerifier when paid) and carries its explicit-disclosure blob. The subscriber
-	// passes it through unmodified.
+	// The verifier contract whose key signed this quote (KaikoQuoteVerifier for a free quote,
+	// KaikoPaidQuoteVerifier for a paid one), with what a client needs to disclose it. Pass it unmodified.
 	VerifierContract *VerifierContract `protobuf:"bytes,7,opt,name=verifier_contract,json=verifierContract,proto3" json:"verifier_contract,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
@@ -128,17 +129,15 @@ func (x *StreamCantonOracleServiceResponseV2) GetVerifierContract() *VerifierCon
 	return nil
 }
 
-// VerifierContract identifies the verifier contract (KaikoQuoteVerifier when free, KaikoPaidQuoteVerifier
-// when paid) whose key signed a V2 payload, and carries its explicit-disclosure blob. The subscriber
-// passes these through unmodified when exercising the verifier on-ledger. Field names are camelCase to
-// mirror the on-ledger disclosed-contract literal.
+// VerifierContract is the explicit disclosure of the verifier contract a client submits alongside a quote.
+// Field names are camelCase to mirror the Daml disclosed-contract record.
 type VerifierContract struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// templateId is the fully-qualified Daml template id of the verifier contract.
+	// Fully qualified Daml template id of the verifier contract.
 	TemplateId string `protobuf:"bytes,1,opt,name=templateId,proto3" json:"templateId,omitempty"` // protolint:disable:this FIELD_NAMES_LOWER_SNAKE_CASE
-	// contractId is the ledger contract id of the verifier contract.
+	// Ledger contract id of the verifier contract.
 	ContractId string `protobuf:"bytes,2,opt,name=contractId,proto3" json:"contractId,omitempty"` // protolint:disable:this FIELD_NAMES_LOWER_SNAKE_CASE
-	// createdEventBlob is the opaque explicit-disclosure blob (base64) for the verifier contract.
+	// Explicit-disclosure blob of the verifier contract, base64-encoded; opaque, pass it as is.
 	CreatedEventBlob string `protobuf:"bytes,3,opt,name=createdEventBlob,proto3" json:"createdEventBlob,omitempty"` // protolint:disable:this FIELD_NAMES_LOWER_SNAKE_CASE
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
@@ -195,43 +194,36 @@ func (x *VerifierContract) GetCreatedEventBlob() string {
 	return ""
 }
 
-// SignedPayloadV2 is the record signed off-chain by the oracle (DataStandard.SignatureVerifierV1).
-// The field names mirror the Canton PaidSignedPayload literal the
-// PaidQuoteConsumer.VerifyAndRecordQuote choice consumes.//
-// The quote's three fields are flat rather than a tagged values map. On-ledger a quote is a data
-// point whose `values` carry them under schema "quote-1", but assembling that map is a chore in
-// JSON and easy to get subtly wrong — a price tagged as text rather than a decimal hashes
-// differently and simply fails to verify. `VerifyAndPay` rebuilds the map from these fields with
-// the standard's own encoder before checking anything, so the signature still covers the tagged
-// form while a client submits the flat one.
+// SignedPayloadV2 is the quote Kaiko signs off-chain, in the Daml DataStandard signed-payload shape; field
+// names are camelCase to mirror that record, so the message can be submitted to the ledger as is.
+//
+// The quote itself (feedId, price, priceTime) travels as flat fields. On-ledger a quote is a data point whose
+// tagged `values` map holds those three fields under schema "quote-1"; the verifier rebuilds that map from the
+// flat fields with the standard's own encoder before checking the signature. The signature therefore covers
+// the tagged form while a client only submits the flat one, and cannot get the tagging wrong.
 type SignedPayloadV2 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// publishedAt is when the oracle produced this payload, as an ISO-8601 UTC timestamp with microsecond
-	// precision (e.g. "2026-07-04T13:41:50.852000Z"), injected as a DAML Time.
+	// When Kaiko signed and published this quote: an ISO 8601 UTC timestamp with microsecond precision, for
+	// example "2026-07-04T13:41:50.852000Z", the form a Daml Time decodes from.
 	PublishedAt string `protobuf:"bytes,1,opt,name=publishedAt,proto3" json:"publishedAt,omitempty"` // protolint:disable:this FIELD_NAMES_LOWER_SNAKE_CASE
-	// expiresAt is the validity deadline, as an ISO-8601 UTC timestamp with microsecond precision (e.g.
-	// "2026-07-04T13:41:50.852000Z"), injected as a DAML Time; Verify rejects a payload strictly later.
+	// Deadline after which the ledger rejects the quote: `publishedAt` plus a validity window set by Kaiko.
+	// Same format as `publishedAt`.
 	ExpiresAt string `protobuf:"bytes,2,opt,name=expiresAt,proto3" json:"expiresAt,omitempty"` // protolint:disable:this FIELD_NAMES_LOWER_SNAKE_CASE
-	// cost is the per-call price. Unset means the unpriced (free) case (cost = None), signed with the
-	// "v2-datapoint-hash" codec; when set the payload is signed with the "v2-paid-quote-hash" codec.
+	// Fee for using the quote. Unset on a free quote (signed with codec "v2-datapoint-hash"); set on a paid
+	// quote (signed with "v2-paid-quote-hash", together with `payee`). Kaiko decides which, not the request.
 	Cost *CostV2 `protobuf:"bytes,3,opt,name=cost,proto3,oneof" json:"cost,omitempty"`
-	// payee is the fee recipient the oracle signs into every paid payload (DataStandard PaidSignedPayload
-	// .payee). Set only on the paid path (alongside cost) and covered by the signature; empty on the free
-	// path.
+	// Party that receives the fee of a paid quote; covered by the signature. Empty on a free quote.
 	Payee string `protobuf:"bytes,4,opt,name=payee,proto3" json:"payee,omitempty"`
-	// schemaVersion names the shape the quote was signed under: "quote-1"
-	// (DataStandard.Codecs.Quote.quoteSchemaVersion). Carried rather than assumed, because it is
-	// inside the signed hash — re-labelling an authentic quote breaks verification rather than
-	// succeeding quietly.
+	// Schema the quote is signed under: "quote-1". It is part of the signed hash, so a relabelled quote fails
+	// verification rather than passing silently.
 	SchemaVersion string `protobuf:"bytes,5,opt,name=schemaVersion,proto3" json:"schemaVersion,omitempty"` // protolint:disable:this FIELD_NAMES_LOWER_SNAKE_CASE
-	// feedId is the stable feed identifier; MUST equal the requested feed id.
+	// Feed identifier; always equal to the requested feed id.
 	FeedId string `protobuf:"bytes,6,opt,name=feedId,proto3" json:"feedId,omitempty"` // protolint:disable:this FIELD_NAMES_LOWER_SNAKE_CASE
-	// price is the decimal price, string-encoded to preserve precision. It is the Daml `show` form
-	// (shortest exact, at least one fractional digit), which is also how a Daml `Decimal` decodes
-	// from JSON, so the field is submitted verbatim.
+	// Price as a decimal string, for example "1.0842" or "65000.0": the shortest exact Daml Decimal form
+	// (at most ten fractional digits, at least one), so it is submitted verbatim. Empty when the feed has no
+	// price (for example a closed market); such a quote is still signed.
 	Price string `protobuf:"bytes,7,opt,name=price,proto3" json:"price,omitempty"`
-	// priceTime is when the producer observed the quote, as an ISO-8601 UTC timestamp with
-	// microsecond precision (e.g. "2026-07-04T13:41:50.852000Z"), injected as a DAML Time.
+	// When Kaiko observed the price, in the same format as `publishedAt`.
 	PriceTime     string `protobuf:"bytes,8,opt,name=priceTime,proto3" json:"priceTime,omitempty"` // protolint:disable:this FIELD_NAMES_LOWER_SNAKE_CASE
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -323,12 +315,12 @@ func (x *SignedPayloadV2) GetPriceTime() string {
 	return ""
 }
 
-// CostV2 is the per-call fee and the instrument it is denominated in.
+// CostV2 is the fee of a paid quote and the token it is paid in.
 type CostV2 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// fee is the decimal fee, string-encoded to preserve precision.
+	// Fee as a decimal string, in the shortest exact Daml Decimal form, for example "0.5".
 	Fee string `protobuf:"bytes,1,opt,name=fee,proto3" json:"fee,omitempty"`
-	// instrument is the Token Standard instrument the fee is paid in.
+	// Canton Token Standard instrument the fee is paid in.
 	Instrument    *InstrumentIdV2 `protobuf:"bytes,2,opt,name=instrument,proto3" json:"instrument,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -378,12 +370,12 @@ func (x *CostV2) GetInstrument() *InstrumentIdV2 {
 	return nil
 }
 
-// InstrumentIdV2 is a Token Standard instrument identifier (Splice.Api.Token.HoldingV1.InstrumentId).
+// InstrumentIdV2 is a Canton Token Standard instrument identifier (Splice.Api.Token.HoldingV1.InstrumentId).
 type InstrumentIdV2 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// admin is the instrument administrator party id (the registry).
+	// Party id of the instrument administrator (its registry).
 	Admin string `protobuf:"bytes,1,opt,name=admin,proto3" json:"admin,omitempty"`
-	// id is the instrument symbol, e.g. "Amulet" for Canton Coin.
+	// Instrument symbol, for example "Amulet" for Canton Coin.
 	Id            string `protobuf:"bytes,2,opt,name=id,proto3" json:"id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

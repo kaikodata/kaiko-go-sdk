@@ -23,12 +23,12 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// StakingRatesInterval is the interval of the staking rate.
+// StakingRatesInterval is the calculation window of the underlying price used.
 type StakingRatesInterval struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Start time.
+	// Start of the window.
 	StartTime *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=start_time,json=startTime,proto3" json:"start_time,omitempty"`
-	// End time.
+	// End of the window.
 	EndTime       *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=end_time,json=endTime,proto3" json:"end_time,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -78,14 +78,16 @@ func (x *StakingRatesInterval) GetEndTime() *timestamppb.Timestamp {
 	return nil
 }
 
-// StakingRatesQuantity is the quantity of the staking rate.
+// StakingRatesQuantity is the quantity of the asset the staking rate holds. Each publication
+// adds the staking yield to the previous one: value = previous value + base_quantity *
+// (apr.value / 365) * utilization_rate. It restarts from base_quantity at a rebalancing.
 type StakingRatesQuantity struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Value is the value of the quantity.
+	// Quantity held at this publication.
 	Value float64 `protobuf:"fixed64,1,opt,name=value,proto3" json:"value,omitempty"`
-	// Base quantity is the base quantity of the staking rate.
+	// Quantity held at the last rebalancing (or inception), the base the yield accrues on.
 	BaseQuantity float64 `protobuf:"fixed64,2,opt,name=base_quantity,json=baseQuantity,proto3" json:"base_quantity,omitempty"`
-	// Utilization rate is the utilization rate of the staking rate.
+	// Utilization rate the yield is multiplied by (see the formula above).
 	UtilizationRate float64 `protobuf:"fixed64,3,opt,name=utilization_rate,json=utilizationRate,proto3" json:"utilization_rate,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
@@ -142,14 +144,14 @@ func (x *StakingRatesQuantity) GetUtilizationRate() float64 {
 	return 0
 }
 
-// StakingRatesUnderlyingPrice is the underlying price of the staking rate.
+// StakingRatesUnderlyingPrice is the Kaiko rate pricing the staked asset.
 type StakingRatesUnderlyingPrice struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Name is the name of the underlying price.
+	// Index code of the underlying rate.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// Price is the price of the underlying price.
+	// The underlying rate's price used, in its quote asset.
 	Price float64 `protobuf:"fixed64,2,opt,name=price,proto3" json:"price,omitempty"`
-	// Ts event.
+	// When Kaiko published the underlying price used.
 	TsEvent       *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=ts_event,json=tsEvent,proto3" json:"ts_event,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -206,16 +208,17 @@ func (x *StakingRatesUnderlyingPrice) GetTsEvent() *timestamppb.Timestamp {
 	return nil
 }
 
-// StakingRatesApr is the apr rate of the staking rate.
+// StakingRatesApr is the staking yield (annual percentage rate) used.
 type StakingRatesApr struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Name is the name of the apr rate.
+	// Name of the staking yield, for example "eth-apr-2-d".
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// Value is the value of the apr rate.
+	// The annual yield, as a fraction (0.03 = 3% a year).
 	Value float64 `protobuf:"fixed64,2,opt,name=value,proto3" json:"value,omitempty"`
-	// Forward filled is a boolean indicating whether the apr rate is forward filled or not.
+	// True when the yield is more than 24 hours old: no newer value was available, so the last
+	// known one is used.
 	ForwardFilled bool `protobuf:"varint,3,opt,name=forward_filled,json=forwardFilled,proto3" json:"forward_filled,omitempty"`
-	// Ts event.
+	// When the yield value used was published.
 	TsEvent       *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=ts_event,json=tsEvent,proto3" json:"ts_event,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -279,14 +282,15 @@ func (x *StakingRatesApr) GetTsEvent() *timestamppb.Timestamp {
 	return nil
 }
 
-// StakingRatesComposition is the composition of the staking rates.
+// StakingRatesComposition is the inputs of the staking rate: price = quantity.value *
+// underlying_price.price.
 type StakingRatesComposition struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Quantity is the quantity of the staking rate.
+	// Quantity of the asset held, yield included.
 	Quantity *StakingRatesQuantity `protobuf:"bytes,1,opt,name=quantity,proto3" json:"quantity,omitempty"`
-	// Underlying price is the underlying price of the staking rate.
+	// Price of the staked asset.
 	UnderlyingPrice *StakingRatesUnderlyingPrice `protobuf:"bytes,2,opt,name=underlying_price,json=underlyingPrice,proto3" json:"underlying_price,omitempty"`
-	// Apr is the apr rate of the staking rate.
+	// Staking yield applied to the quantity.
 	Apr           *StakingRatesApr `protobuf:"bytes,3,opt,name=apr,proto3" json:"apr,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -343,20 +347,24 @@ func (x *StakingRatesComposition) GetApr() *StakingRatesApr {
 	return nil
 }
 
-// StreamStakingRatesServiceResponseV1 is the response for the staking rates.
+// StreamStakingRatesServiceResponseV1 is one publication of a staking rate: the value of a
+// position in a staked asset, its quantity grown by the staking yield, priced with a Kaiko rate.
+// The stream sends one message per staking rate per publication (real time or fixing).
 type StreamStakingRatesServiceResponseV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Staking yield name.
+	// Index code of the staking rate.
 	IndexCode string `protobuf:"bytes,1,opt,name=index_code,json=indexCode,proto3" json:"index_code,omitempty"`
-	// Event type.
+	// Kind of publication: real-time tick or fixing.
 	Commodity index_v1.StreamIndexCommodity `protobuf:"varint,2,opt,name=commodity,proto3,enum=kaikosdk.StreamIndexCommodity" json:"commodity,omitempty"`
-	// Data interval. For historical data only.
+	// Calculation window of the underlying price used.
 	Interval *StakingRatesInterval `protobuf:"bytes,3,opt,name=interval,proto3" json:"interval,omitempty"`
-	// price is the price of the staking rate.
+	// The inputs of the price.
 	Composition *StakingRatesComposition `protobuf:"bytes,4,opt,name=composition,proto3" json:"composition,omitempty"`
-	// Price is the price of the staking rate.
+	// The staking rate's value, in the underlying rate's quote asset: quantity times underlying
+	// price. 0 when Kaiko could not compute it (an input is missing); quantity.value,
+	// underlying_price.price and apr.value are then 0 too.
 	Price float64 `protobuf:"fixed64,5,opt,name=price,proto3" json:"price,omitempty"`
-	// Ts event.
+	// When Kaiko computed this publication.
 	TsEvent       *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=ts_event,json=tsEvent,proto3" json:"ts_event,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

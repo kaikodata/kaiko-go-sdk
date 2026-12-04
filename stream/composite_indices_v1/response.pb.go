@@ -23,16 +23,18 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// StreamCompositeIndicesServiceResponseComposition is the composition of the composite indices.
+// StreamCompositeIndicesServiceResponseComposition is one constituent rate of a composite index value.
+// A constituent that had no volume is listed with price, weight and volume all 0.
 type StreamCompositeIndicesServiceResponseComposition struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Rate code is the code of the rate e.g: KK_RFR_AAPLXUSDT.
+	// Code of the constituent rate, for example "KK_RFR_AAPLXUSDT".
 	RateCode string `protobuf:"bytes,1,opt,name=rate_code,json=rateCode,proto3" json:"rate_code,omitempty"`
-	// Price is the price of the composite index.
+	// The constituent rate's value used for this index value.
 	Price *float64 `protobuf:"fixed64,2,opt,name=price,proto3,oneof" json:"price,omitempty"`
-	// Weight is the weight of the composite index.
+	// Share of this rate in the index value, from 0 to 1: its volume divided by the volume of all
+	// constituents. The weights of a message sum to 1.
 	Weight *float64 `protobuf:"fixed64,3,opt,name=weight,proto3,oneof" json:"weight,omitempty"`
-	// Volume is the volume of the composite index.
+	// Traded volume behind this rate that its weight is computed from.
 	Volume        *float64 `protobuf:"fixed64,4,opt,name=volume,proto3,oneof" json:"volume,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -96,12 +98,12 @@ func (x *StreamCompositeIndicesServiceResponseComposition) GetVolume() float64 {
 	return 0
 }
 
-// StreamCompositeIndicesServiceResponseData is the list of the composition of the composite indices.
+// StreamCompositeIndicesServiceResponseData is a composite index value and the rates it is made of.
 type StreamCompositeIndicesServiceResponseData struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Price is the price of the composite index.
+	// The index value: the sum of each constituent's price multiplied by its weight.
 	Price float64 `protobuf:"fixed64,1,opt,name=price,proto3" json:"price,omitempty"`
-	// CompositionRate is the list of the composition rates.
+	// The constituent rates, in no particular order. A constituent with no current value is left out.
 	CompositionRates []*StreamCompositeIndicesServiceResponseComposition `protobuf:"bytes,2,rep,name=composition_rates,json=compositionRates,proto3" json:"composition_rates,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
@@ -151,20 +153,21 @@ func (x *StreamCompositeIndicesServiceResponseData) GetCompositionRates() []*Str
 	return nil
 }
 
-// StreamCompositeIndicesServiceResponseV1 is the response for the composite indices.
+// StreamCompositeIndicesServiceResponseV1 is one published value of a composite index: an index built
+// from several Kaiko rates, each weighted by its traded volume.
 type StreamCompositeIndicesServiceResponseV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Event type.
+	// Publication this value belongs to: real-time or daily fixing.
 	Commodity index_v1.StreamIndexCommodity `protobuf:"varint,1,opt,name=commodity,proto3,enum=kaikosdk.StreamIndexCommodity" json:"commodity,omitempty"`
-	// Index code.
+	// Index code, for example "KK_CP_AAPLUSD".
 	IndexCode string `protobuf:"bytes,2,opt,name=index_code,json=indexCode,proto3" json:"index_code,omitempty"`
-	// Data - composite indices data.
+	// The index value and its constituent rates.
 	Data *StreamCompositeIndicesServiceResponseData `protobuf:"bytes,3,opt,name=data,proto3" json:"data,omitempty"`
-	// Start time.
+	// Start of the period covered: the earliest start among the constituent rates' values.
 	StartTime *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=start_time,json=startTime,proto3" json:"start_time,omitempty"`
-	// End time.
+	// End of the period covered: the latest end among the constituent rates' values.
 	EndTime *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=end_time,json=endTime,proto3" json:"end_time,omitempty"`
-	// Ts event.
+	// When Kaiko published this value.
 	TsEvent       *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=ts_event,json=tsEvent,proto3" json:"ts_event,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

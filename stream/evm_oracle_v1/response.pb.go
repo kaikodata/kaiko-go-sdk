@@ -21,24 +21,32 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// StreamEvmOracleServiceResponseV1 is one EIP-712 signed price update for exactly one instrument.
-// The fields are the exact values covered by the signature.
+// StreamEvmOracleServiceResponseV1 is one Kaiko-signed price for one instrument, to submit to Kaiko's oracle
+// contract on the requested blockchain. The signature covers asset_class, instrument_id, price, decimal and
+// timestamp, signed as EIP-712 typed data:
+//
+//	domain: name "KaikoPullOracle", version "1", plus the blockchain's chainId and verifyingContract;
+//	type:   Price(string assetClass,string instrumentId,uint256 price,uint8 decimal,uint256 timestamp).
+//
+// A contract verifies it with the standard EIP-712 digest and ecrecover (for example OpenZeppelin EIP712 and
+// ECDSA.recover) against Kaiko's signer address. Pass the fields exactly as received. Kaiko does not send a
+// price older than the blockchain's staleness limit.
 type StreamEvmOracleServiceResponseV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// asset_class of the instrument (e.g. "crypto", "equity", "fx"), bound into the signature.
+	// Asset class of the instrument, for example "equity" or "fx"; part of the signed data. Always set.
 	AssetClass *string `protobuf:"bytes,1,opt,name=asset_class,json=assetClass,proto3,oneof" json:"asset_class,omitempty"`
-	// instrument_id the price is for.
+	// Kaiko index code the price is for, as requested, for example "KK_BRR_BTCUSD".
 	InstrumentId string `protobuf:"bytes,2,opt,name=instrument_id,json=instrumentId,proto3" json:"instrument_id,omitempty"`
-	// price as a scaled integer: actual value = price * 10^-decimal. Always set — a no-price
-	// upstream tick (market closed) is never emitted.
+	// Price as an integer scaled by 10^decimal: the actual price is price * 10^-decimal (50512340000 with
+	// decimal 8 is 505.1234). Never negative. Always set: when the instrument has no price (for example a
+	// closed market), no message is sent.
 	Price *int64 `protobuf:"varint,3,opt,name=price,proto3,oneof" json:"price,omitempty"`
-	// decimal is the scaling exponent applied to price.
+	// Number of decimal places of `price`, between 0 and 255; fixed per instrument.
 	Decimal int32 `protobuf:"varint,4,opt,name=decimal,proto3" json:"decimal,omitempty"`
-	// timestamp of the upstream observation in unix seconds (UTC), the value on-chain verifiers
-	// compare to block.timestamp.
+	// When Kaiko observed the price, in Unix seconds (UTC): the value an on-chain verifier compares to
+	// block.timestamp. For one instrument it never goes back in time within a stream.
 	Timestamp int64 `protobuf:"varint,5,opt,name=timestamp,proto3" json:"timestamp,omitempty"`
-	// signature is the 65-byte secp256k1 signature (r||s||v), hex-encoded with a "0x" prefix, over
-	// the EIP-712 typed-data digest bound to the requested blockchain's signing domain.
+	// EIP-712 signature: 65 bytes r || s || v with v 27 or 28, hex-encoded with a "0x" prefix.
 	Signature     string `protobuf:"bytes,6,opt,name=signature,proto3" json:"signature,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

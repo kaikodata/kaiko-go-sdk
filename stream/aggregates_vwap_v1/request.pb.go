@@ -22,12 +22,14 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// StreamAggregatesVWAPRequestV1
+// StreamAggregatesVWAPRequestV1 selects the instruments and the interval to stream.
 type StreamAggregatesVWAPRequestV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// InstrumentCriteria is instrument exchange, class and code, wildcard (*) can be used.
+	// Instruments to stream, for example exchange "cbse", class "spot", code "btc-usd".
+	// Required; wildcards and lists are allowed (see InstrumentCriteria).
 	InstrumentCriteria *core.InstrumentCriteria `protobuf:"bytes,1,opt,name=instrument_criteria,json=instrumentCriteria,proto3" json:"instrument_criteria,omitempty"`
-	// Aggregate value (1s, 1m, 1h).
+	// Interval of the average: "1s", "1m" or "1h". Required: any other value fails with
+	// INVALID_ARGUMENT. The API key must have access to the interval.
 	Aggregate     string `protobuf:"bytes,2,opt,name=aggregate,proto3" json:"aggregate,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

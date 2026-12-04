@@ -24,7 +24,8 @@ const (
 )
 
 // KaikoStatus says whether Kaiko publishes the rate's price. It is Kaiko's
-// decision, apart from any exchange trading status.
+// decision, apart from any exchange trading status. Not in use yet: the streams
+// currently always send KAIKO_STATUS_UNKNOWN.
 type KaikoStatus int32
 
 const (
@@ -138,14 +139,16 @@ func (QuarantineCause) EnumDescriptor() ([]byte, []int) {
 	return file_sdk_stream_index_v1_response_proto_rawDescGZIP(), []int{1}
 }
 
-// StreamIndexServiceResponsePercentage is computation result by percentage.
+// StreamIndexServiceResponsePercentage is the rate's price computed from one share of the trades,
+// with its breakdown by pair.
 type StreamIndexServiceResponsePercentage struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Percentage.
+	// Share of the trades kept around the median, as a fraction: 1 keeps every trade, 0.8 leaves
+	// out the outer 10% on each side.
 	Percentage float64 `protobuf:"fixed64,1,opt,name=percentage,proto3" json:"percentage,omitempty"`
-	// Price computed for the whole percentage.
+	// The rate's price, in the quote asset (USD for KK_BRR_BTCUSD).
 	Price float64 `protobuf:"fixed64,2,opt,name=price,proto3" json:"price,omitempty"`
-	// Detailed computation by pairs.
+	// Breakdown by pair. Empty when the API key lacks access to the sources.
 	Pairs         []*StreamIndexServiceResponsePairs `protobuf:"bytes,3,rep,name=pairs,proto3" json:"pairs,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -202,14 +205,14 @@ func (x *StreamIndexServiceResponsePercentage) GetPairs() []*StreamIndexServiceR
 	return nil
 }
 
-// StreamIndexServiceResponsePairs is computation result by pairs.
+// StreamIndexServiceResponsePairs is one pair's contribution to the price.
 type StreamIndexServiceResponsePairs struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Pair.
+	// Instrument code of the pair, for example "btc-usd".
 	Pair string `protobuf:"bytes,1,opt,name=pair,proto3" json:"pair,omitempty"`
-	// Weight (for multiple assets indices).
+	// Relative weight of the pair's base asset in the rate; 1 for a single-asset rate.
 	Weight float64 `protobuf:"fixed64,2,opt,name=weight,proto3" json:"weight,omitempty"`
-	// Detailed computation by instruments.
+	// Breakdown of the pair by partition (see StreamIndexServiceResponseInstruments).
 	Instruments   []*StreamIndexServiceResponseInstruments `protobuf:"bytes,3,rep,name=instruments,proto3" json:"instruments,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -266,16 +269,17 @@ func (x *StreamIndexServiceResponsePairs) GetInstruments() []*StreamIndexService
 	return nil
 }
 
-// StreamIndexServiceUnderlyingTrade is underlying trade information for a partition.
+// StreamIndexServiceUnderlyingTrade is the trade a partition's volume-weighted median price
+// comes from.
 type StreamIndexServiceUnderlyingTrade struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Amount / quantity of asset bought or sold, displayed in base currency.
+	// Quantity traded, in the base asset (BTC for btc-usd).
 	Volume float64 `protobuf:"fixed64,1,opt,name=volume,proto3" json:"volume,omitempty"`
-	// Instrument exchange code, for example "cbse" (Coinbase).
+	// Exchange code of the trade, for example "cbse" (Coinbase).
 	Exchange string `protobuf:"bytes,2,opt,name=exchange,proto3" json:"exchange,omitempty"`
-	// Trade ID, empty string when not present.
+	// The exchange's trade identifier; empty when the exchange gives none.
 	Id string `protobuf:"bytes,3,opt,name=id,proto3" json:"id,omitempty"`
-	// Date of trade.
+	// When the trade happened.
 	Datetime      *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=datetime,proto3" json:"datetime,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -339,18 +343,21 @@ func (x *StreamIndexServiceUnderlyingTrade) GetDatetime() *timestamppb.Timestamp
 	return nil
 }
 
-// StreamIndexServiceResponseInstruments is computation result by instruments.
+// StreamIndexServiceResponseInstruments is one partition of a pair's trades. For a
+// volume-weighted average (VWAP) rate a partition is an exchange; for a volume-weighted median
+// rate it is a time slice of the calculation window.
 type StreamIndexServiceResponseInstruments struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Partition.
+	// The exchange code (for example "cbse") for a VWAP rate, or the time slice's position in
+	// the window ("0", "1", ...) for a volume-weighted median rate.
 	Partition string `protobuf:"bytes,1,opt,name=partition,proto3" json:"partition,omitempty"`
-	// Price.
+	// The partition's price, in the quote asset.
 	Price float64 `protobuf:"fixed64,2,opt,name=price,proto3" json:"price,omitempty"`
-	// Volume.
+	// Quantity traded in the partition, in the base asset.
 	Volume float64 `protobuf:"fixed64,3,opt,name=volume,proto3" json:"volume,omitempty"`
-	// Count.
+	// Number of trades in the partition.
 	Count uint64 `protobuf:"varint,4,opt,name=count,proto3" json:"count,omitempty"`
-	// Underlying trade for the partition.
+	// The trade the partition's median price comes from; unset for a VWAP rate.
 	UnderlyingTrade *StreamIndexServiceUnderlyingTrade `protobuf:"bytes,5,opt,name=underlying_trade,json=underlyingTrade,proto3" json:"underlying_trade,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
@@ -421,19 +428,18 @@ func (x *StreamIndexServiceResponseInstruments) GetUnderlyingTrade() *StreamInde
 	return nil
 }
 
-// StreamIndexServiceLastMicroPrice is the most recent microprice (last trade by
-// datetime) observed in the computation. Populated only when VWM_TWAP
-// forward-fill is enabled. The live consumer caches it and feeds it back as the
-// next publication's seed so quiet-session leading gaps carry forward.
+// StreamIndexServiceLastMicroPrice is the most recent trade (by trade time) seen by the
+// computation. A rate whose methodology fills empty time slices with the last trade carries it
+// over to its next publication.
 type StreamIndexServiceLastMicroPrice struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Price of the last trade.
+	// Price of the last trade, in the quote asset.
 	Price float64 `protobuf:"fixed64,1,opt,name=price,proto3" json:"price,omitempty"`
-	// Date of the last trade.
+	// When the last trade happened.
 	LastTradeTime *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=last_trade_time,json=lastTradeTime,proto3" json:"last_trade_time,omitempty"`
-	// Volume of the last trade.
+	// Quantity of the last trade, in the base asset.
 	Volume float64 `protobuf:"fixed64,3,opt,name=volume,proto3" json:"volume,omitempty"`
-	// Instrument exchange code of the last trade.
+	// Exchange code of the last trade, for example "cbse".
 	Exchange      string `protobuf:"bytes,4,opt,name=exchange,proto3" json:"exchange,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -497,12 +503,12 @@ func (x *StreamIndexServiceLastMicroPrice) GetExchange() string {
 	return ""
 }
 
-// StreamIndexServiceResponseBaseAsset is base asset involved in computation.
+// StreamIndexServiceResponseBaseAsset is a base asset of the rate and its weight.
 type StreamIndexServiceResponseBaseAsset struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Asset.
+	// Asset code, for example "btc".
 	Asset string `protobuf:"bytes,1,opt,name=asset,proto3" json:"asset,omitempty"`
-	// Weight.
+	// Weight of the asset in the rate; 1 for a single-asset rate.
 	Weight        float64 `protobuf:"fixed64,2,opt,name=weight,proto3" json:"weight,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -552,16 +558,19 @@ func (x *StreamIndexServiceResponseBaseAsset) GetWeight() float64 {
 	return 0
 }
 
-// FallbackInfo provides information about a fallback rate being used
+// FallbackInfo says whether the price comes from the rate's fallback rate. A rate with a
+// fallback rate configured publishes the fallback's last value when its own window has no trades.
 type FallbackInfo struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// fallback used indicates whether a fallback rate was used (true) or not (false)
+	// True when the price is the fallback rate's last value, false when it is computed from the
+	// rate's own trades (or when there is no price).
 	FallbackUsed *bool `protobuf:"varint,1,opt,name=fallback_used,json=fallbackUsed,proto3,oneof" json:"fallback_used,omitempty"`
-	// fallback source is the rate symbol that is used in case of fallback
+	// Index code of the fallback rate the price comes from. Set only when fallback_used is true.
 	FallbackSource *string `protobuf:"bytes,2,opt,name=fallback_source,json=fallbackSource,proto3,oneof" json:"fallback_source,omitempty"`
-	// fallback timestamp is the timestamp of the price that is used in the case of fallback
+	// Time of the fallback value used, normally the end of its calculation window. Set only when
+	// fallback_used is true.
 	FallbackTimestamp *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=fallback_timestamp,json=fallbackTimestamp,proto3,oneof" json:"fallback_timestamp,omitempty"`
-	// fallback interval is the computation window of the fallback source rate
+	// Calculation window of the fallback value used. Set only when fallback_used is true.
 	FallbackInterval *core.DataInterval `protobuf:"bytes,4,opt,name=fallback_interval,json=fallbackInterval,proto3" json:"fallback_interval,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
@@ -681,39 +690,46 @@ func (x *StreamIndexServiceQuarantine) GetSince() *timestamppb.Timestamp {
 	return nil
 }
 
-// StreamIndexServiceResponseV1
+// StreamIndexServiceResponseV1 is one publication of an index rate: its price for one calculation
+// window, with the breakdown it was computed from. The stream sends one message per index per
+// tick (real time) or per fixing.
 type StreamIndexServiceResponseV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Index code.
+	// Index code of the rate, for example "KK_BRR_BTCUSD".
 	IndexCode string `protobuf:"bytes,1,opt,name=index_code,json=indexCode,proto3" json:"index_code,omitempty"`
-	// Event type.
+	// Kind of publication: real-time tick or fixing.
 	Commodity StreamIndexCommodity `protobuf:"varint,2,opt,name=commodity,proto3,enum=kaikosdk.StreamIndexCommodity" json:"commodity,omitempty"`
-	// Data interval.
+	// Calculation window: the price is computed from the trades between start_time and end_time;
+	// end_time is the tick or fixing time.
 	Interval *core.DataInterval `protobuf:"bytes,3,opt,name=interval,proto3" json:"interval,omitempty"`
-	// Quote.
+	// Quote asset of the price, for example "usd".
 	Quote string `protobuf:"bytes,4,opt,name=quote,proto3" json:"quote,omitempty"`
-	// Bases.
+	// Base assets of the rate and their weights; one entry for a single-asset rate.
 	Bases []*StreamIndexServiceResponseBaseAsset `protobuf:"bytes,5,rep,name=bases,proto3" json:"bases,omitempty"`
-	// Exchanges.
+	// Exchange codes the rate is computed from, for example "cbse". Empty when the API key lacks
+	// access to the sources.
 	Exchanges []string `protobuf:"bytes,6,rep,name=exchanges,proto3" json:"exchanges,omitempty"`
-	// Detailed computation by percentage.
+	// The price and its breakdown; the price is percentages[0].price. Empty when Kaiko has no
+	// price for the window (for example no trades and no fallback value), or kaiko_status is HALTED.
 	Percentages []*StreamIndexServiceResponsePercentage `protobuf:"bytes,7,rep,name=percentages,proto3" json:"percentages,omitempty"`
-	// Event generation timestamp (event created by Kaiko), after normalization.
+	// When Kaiko computed this publication.
 	TsEvent *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=ts_event,json=tsEvent,proto3" json:"ts_event,omitempty"`
-	// Sequence ID for event. Sortable in lexicographic order.
+	// Kaiko's identifier for this publication; it sorts as a plain string (lexicographic order).
 	SequenceId string `protobuf:"bytes,9,opt,name=sequence_id,json=sequenceId,proto3" json:"sequence_id,omitempty"`
-	// Last internal ingest date used for computation. Useful for replication purposes.
+	// Latest time Kaiko stored any of the trade data the price uses. With
+	// last_anomaly_ingest_time, it lets the computation be reproduced from the data as it stood
+	// then. Unset when there is no price.
 	LastIngestTime *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=last_ingest_time,json=lastIngestTime,proto3" json:"last_ingest_time,omitempty"`
-	// Last internal anomaly detection ingest date used for computation. Useful for replication purposes.
+	// Latest time Kaiko stored the anomaly flags on the trades used. Unset for a rate computed
+	// without anomaly detection.
 	LastAnomalyIngestTime *core.TimestampValue `protobuf:"bytes,12,opt,name=last_anomaly_ingest_time,json=lastAnomalyIngestTime,proto3" json:"last_anomaly_ingest_time,omitempty"`
-	// Describe fallback rate
+	// Whether the price comes from the rate's fallback rate.
 	FallbackInfo *FallbackInfo `protobuf:"bytes,13,opt,name=fallback_info,json=fallbackInfo,proto3" json:"fallback_info,omitempty"`
-	// Most recent microprice (last trade by datetime); set only when VWM_TWAP
-	// forward-fill is enabled. Cached by the live consumer and fed back as the
-	// next publication's forward-fill seed.
+	// Most recent trade seen by the computation; set only for a rate whose methodology fills
+	// empty time slices with the last trade.
 	LastMicroPrice *StreamIndexServiceLastMicroPrice `protobuf:"bytes,14,opt,name=last_micro_price,json=lastMicroPrice,proto3,oneof" json:"last_micro_price,omitempty"`
 	// True when this publication is a restatement correcting a previously
-	// published value.
+	// published value. Unset on ordinary publications.
 	RestatementStatus *bool `protobuf:"varint,15,opt,name=restatement_status,json=restatementStatus,proto3,oneof" json:"restatement_status,omitempty"`
 	// Identifier of the correction, shared by all publications restated together.
 	CorrectionId *string `protobuf:"bytes,16,opt,name=correction_id,json=correctionId,proto3,oneof" json:"correction_id,omitempty"`
@@ -722,8 +738,10 @@ type StreamIndexServiceResponseV1 struct {
 	// Identifier of the incident that triggered the restatement.
 	IncidentId *string `protobuf:"bytes,18,opt,name=incident_id,json=incidentId,proto3,oneof" json:"incident_id,omitempty"`
 	// Why and since when the price is withheld; set only when kaiko_status is HALTED.
+	// Not in use yet: currently always unset.
 	Quarantine *StreamIndexServiceQuarantine `protobuf:"bytes,19,opt,name=quarantine,proto3" json:"quarantine,omitempty"`
 	// Whether Kaiko publishes this rate's price. HALTED: no price, see quarantine.
+	// Not in use yet: currently always KAIKO_STATUS_UNKNOWN, to be read as OPEN.
 	KaikoStatus   KaikoStatus `protobuf:"varint,20,opt,name=kaiko_status,json=kaikoStatus,proto3,enum=kaikosdk.KaikoStatus" json:"kaiko_status,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

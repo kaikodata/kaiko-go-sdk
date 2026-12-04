@@ -23,17 +23,19 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// ConstantDurationFutureStatus defines the status of computation.
+// ConstantDurationFutureStatus tells whether a value could be computed for one exchange, and so which
+// fields of its ConstantDurationFuture are set.
 type ConstantDurationFutureStatus int32
 
 const (
-	// UNKNOWN.
+	// Not set.
 	ConstantDurationFutureStatus_CDF_UNKNOWN ConstantDurationFutureStatus = 0
-	// CDF_SUCCESS means the computation succeded.
+	// The value was computed: every field is set.
 	ConstantDurationFutureStatus_CDF_SUCCESS ConstantDurationFutureStatus = 1
-	// CDF_ERROR means the computation failed for unknown reason.
+	// The front and back futures were found but could not be priced: only exchange, status and the
+	// futures' symbol and expiry are set.
 	ConstantDurationFutureStatus_CDF_ERROR ConstantDurationFutureStatus = 2
-	// CDF_NO_FUTURE means the computation because no future was found to match.
+	// No pair of futures matched on this exchange: only exchange and status are set.
 	ConstantDurationFutureStatus_CDF_NO_FUTURE ConstantDurationFutureStatus = 3
 )
 
@@ -80,18 +82,19 @@ func (ConstantDurationFutureStatus) EnumDescriptor() ([]byte, []int) {
 	return file_sdk_stream_constant_duration_indices_v1_response_proto_rawDescGZIP(), []int{0}
 }
 
-// Future contains the definition of a future.
+// ConstantDurationFutureDetail is one of the two futures contracts a constant duration value is
+// interpolated from.
 type ConstantDurationFutureDetail struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Symbol of the future.
+	// Symbol of the futures contract on its exchange.
 	Symbol string `protobuf:"bytes,1,opt,name=symbol,proto3" json:"symbol,omitempty"`
-	// Price of the future.
+	// Price of the future used in the computation. 0 when not priced (status CDF_ERROR, or in a forecast).
 	Price float64 `protobuf:"fixed64,2,opt,name=price,proto3" json:"price,omitempty"`
-	// Expiry of the future.
+	// Expiry of the future. Unset in a forecast.
 	Expiry *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=expiry,proto3" json:"expiry,omitempty"`
-	// Timestemp of the price.
+	// Time of the price used; in a forecast, the time the forecast applies to.
 	Timestamp *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=timestamp,proto3" json:"timestamp,omitempty"`
-	// Weight of the future.
+	// Weight of this future in computed_cdf, from 0 to 1. The front and back weights sum to 1.
 	Weight        float64 `protobuf:"fixed64,5,opt,name=weight,proto3" json:"weight,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -162,14 +165,14 @@ func (x *ConstantDurationFutureDetail) GetWeight() float64 {
 	return 0
 }
 
-// RateQuoteConversion contains the definition of the rate quote conversion.
+// RateQuoteConversion is the rate that converts the futures' price into the index's quote currency.
 type RateQuoteConversion struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Index
+	// Code of the Kaiko rate used for the conversion. Empty when the index needs no conversion.
 	Index string `protobuf:"bytes,1,opt,name=index,proto3" json:"index,omitempty"`
-	// Value
+	// Value of that rate the price was multiplied by; 1 when there is no conversion.
 	Value float64 `protobuf:"fixed64,2,opt,name=value,proto3" json:"value,omitempty"`
-	// Timestamp
+	// End time of the rate value used; the end of the computation period when there is no conversion.
 	Timestamp     *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=timestamp,proto3" json:"timestamp,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -226,24 +229,26 @@ func (x *RateQuoteConversion) GetTimestamp() *timestamppb.Timestamp {
 	return nil
 }
 
-// Constant Duration Future is the definition for the constant duration indices.
+// ConstantDurationFuture is the constant duration value computed on one exchange: the weighted
+// average of the prices of two of its futures, the front and the back.
 type ConstantDurationFuture struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// computed constant duration future value.
+	// The value: front price * front weight + back price * back weight, multiplied by
+	// rate_quote_conversion.value. 0 unless status is CDF_SUCCESS.
 	ComputedCdf float64 `protobuf:"fixed64,1,opt,name=computed_cdf,json=computedCdf,proto3" json:"computed_cdf,omitempty"`
-	// Exchange.
+	// Exchange code of the futures, for example "okex".
 	Exchange string `protobuf:"bytes,2,opt,name=exchange,proto3" json:"exchange,omitempty"`
-	// Front future.
+	// The future expiring first.
 	FrontFuture *ConstantDurationFutureDetail `protobuf:"bytes,3,opt,name=front_future,json=frontFuture,proto3" json:"front_future,omitempty"`
-	// Back future.
+	// The future expiring next.
 	BackFuture *ConstantDurationFutureDetail `protobuf:"bytes,4,opt,name=back_future,json=backFuture,proto3" json:"back_future,omitempty"`
-	// Constant duration computed value.
+	// The constant duration the two futures are weighted to, in days.
 	ConstantDuration float64 `protobuf:"fixed64,5,opt,name=constant_duration,json=constantDuration,proto3" json:"constant_duration,omitempty"`
-	// Status.
+	// Whether the value was computed; it says which other fields are set.
 	Status ConstantDurationFutureStatus `protobuf:"varint,6,opt,name=status,proto3,enum=kaikosdk.ConstantDurationFutureStatus" json:"status,omitempty"`
-	// Rate quote conversion.
+	// Conversion into the index's quote currency, already applied to computed_cdf.
 	RateQuoteConversion *RateQuoteConversion `protobuf:"bytes,7,opt,name=rate_quote_conversion,json=rateQuoteConversion,proto3" json:"rate_quote_conversion,omitempty"`
-	// Forecast contains the forecast for the constant duration future.
+	// The futures and weights the next computation period will use.
 	Forecast      *ConstantDurationFutureForecast `protobuf:"bytes,8,opt,name=forecast,proto3" json:"forecast,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -335,16 +340,17 @@ func (x *ConstantDurationFuture) GetForecast() *ConstantDurationFutureForecast {
 	return nil
 }
 
-// ConstantDurationFutureForecast contains the forecast for the constant duration future.
+// ConstantDurationFutureForecast gives, ahead of time, the futures and weights of the next computation
+// period. Its futures carry symbol, weight and timestamp only, no price or expiry.
 type ConstantDurationFutureForecast struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Exchange is the exchange of the future.
+	// Exchange code of the futures.
 	Exchange string `protobuf:"bytes,1,opt,name=exchange,proto3" json:"exchange,omitempty"`
-	// Future date is the date of the future.
+	// End of the next computation period, the time the forecast applies to.
 	FutureDate *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=future_date,json=futureDate,proto3" json:"future_date,omitempty"`
-	// Front future is the front future detail.
+	// The front future and its weight for the next period.
 	FrontFuture *ConstantDurationFutureDetail `protobuf:"bytes,3,opt,name=front_future,json=frontFuture,proto3" json:"front_future,omitempty"`
-	// Back future is the back future detail.
+	// The back future and its weight for the next period.
 	BackFuture    *ConstantDurationFutureDetail `protobuf:"bytes,4,opt,name=back_future,json=backFuture,proto3" json:"back_future,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -408,14 +414,15 @@ func (x *ConstantDurationFutureForecast) GetBackFuture() *ConstantDurationFuture
 	return nil
 }
 
-// StreamConstantDurationIndicesServiceResponseComposition is the composition used to compute the index.
+// StreamConstantDurationIndicesServiceResponseComposition is the pair an index tracks and its value on
+// each exchange.
 type StreamConstantDurationIndicesServiceResponseComposition struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Base.
+	// Base asset, for example "btc".
 	Base string `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
-	// Quote.
+	// Quote asset, for example "usdt".
 	Quote string `protobuf:"bytes,2,opt,name=quote,proto3" json:"quote,omitempty"`
-	// Cdf.
+	// One entry per exchange, in no particular order.
 	Data          []*ConstantDurationFuture `protobuf:"bytes,3,rep,name=data,proto3" json:"data,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -472,20 +479,21 @@ func (x *StreamConstantDurationIndicesServiceResponseComposition) GetData() []*C
 	return nil
 }
 
-// StreamConstantDurationIndicesServiceResponseV1 is the response for the constant duration indices.
+// StreamConstantDurationIndicesServiceResponseV1 is one published value of a constant duration index:
+// the price of a future with a fixed time to expiry, interpolated from two listed futures.
 type StreamConstantDurationIndicesServiceResponseV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Event type.
+	// Publication this value belongs to: real-time or daily fixing.
 	Commodity index_v1.StreamIndexCommodity `protobuf:"varint,1,opt,name=commodity,proto3,enum=kaikosdk.StreamIndexCommodity" json:"commodity,omitempty"`
 	// Index code.
 	IndexCode string `protobuf:"bytes,2,opt,name=index_code,json=indexCode,proto3" json:"index_code,omitempty"`
-	// Composition.
+	// The pair and the value computed on each exchange.
 	Composition *StreamConstantDurationIndicesServiceResponseComposition `protobuf:"bytes,3,opt,name=composition,proto3" json:"composition,omitempty"`
-	// Start time.
+	// Start of the computation period.
 	StartTime *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=start_time,json=startTime,proto3" json:"start_time,omitempty"`
-	// End time.
+	// End of the computation period.
 	EndTime *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=end_time,json=endTime,proto3" json:"end_time,omitempty"`
-	// Ts event.
+	// When Kaiko published this value.
 	TsEvent       *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=ts_event,json=tsEvent,proto3" json:"ts_event,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

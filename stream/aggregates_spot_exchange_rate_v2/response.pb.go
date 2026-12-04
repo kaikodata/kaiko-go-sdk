@@ -23,18 +23,20 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// StreamAggregatesSpotExchangeRateV2ResponseV1
+// StreamAggregatesSpotExchangeRateV2ResponseV1 is one spot exchange rate of the requested pair, computed over
+// the window described in window. One message is sent per update_frequency.
 type StreamAggregatesSpotExchangeRateV2ResponseV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Sliding Window (duration string, ex: 1m).
+	// The pair this rate prices, as requested, for example base "btc" and quote "usd".
 	Assets *core.Assets `protobuf:"bytes,1,opt,name=assets,proto3" json:"assets,omitempty"`
-	// Price for the trade.
+	// Price of one unit of the base asset, in the quote asset. A zero price is replaced with the
+	// last non-zero price sent on this stream, so it is 0 only until the first rate is known.
 	Price float64 `protobuf:"fixed64,2,opt,name=price,proto3" json:"price,omitempty"`
-	// Timestamp of event.
+	// Time of this rate.
 	Timestamp *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=timestamp,proto3" json:"timestamp,omitempty"`
-	// Window information.
+	// Start, end and length of the window of trades this rate is computed from.
 	Window *core.Window `protobuf:"bytes,4,opt,name=window,proto3" json:"window,omitempty"`
-	// NoTrade: no trade happened during the window.
+	// True when no trade happened during the window.
 	NoTrade       bool `protobuf:"varint,5,opt,name=no_trade,json=noTrade,proto3" json:"no_trade,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

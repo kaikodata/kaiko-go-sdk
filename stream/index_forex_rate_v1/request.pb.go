@@ -22,12 +22,17 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// StreamIndexForexRateServiceRequestV1
+// StreamIndexForexRateServiceRequestV1 selects the converted rates to stream, and whether to
+// stream live or replay a past period. Every kind of publication (real time, fixing) is streamed.
 type StreamIndexForexRateServiceRequestV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Index code.
+	// Code of the converted rate to stream, for example "KK_BRR_BTCUSD_EUR". Required. Several
+	// codes are given as a comma-separated list; "*" alone streams every converted rate the API key
+	// has access to. Every code must be a known converted rate, else the call fails.
 	IndexCode string `protobuf:"bytes,1,opt,name=index_code,json=indexCode,proto3" json:"index_code,omitempty"`
-	// Data interval. For historical data only.
+	// Unset to stream live publications from now on. Set to replay the publications stored between
+	// start_time and end_time: both are required, start_time must not be after end_time, and it must
+	// be within Kaiko's replay depth (the error states it in days). The stream ends after the replay.
 	Interval      *core.DataInterval `protobuf:"bytes,2,opt,name=interval,proto3" json:"interval,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

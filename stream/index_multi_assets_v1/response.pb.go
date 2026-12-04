@@ -25,22 +25,23 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// StreamIndexMultiAssetsServiceResponseComposition is the composition used to compute the index.
+// StreamIndexMultiAssetsServiceResponseComposition is one constituent of the index: the
+// single-asset rate it is built on, and the publication of that rate used for this value.
 type StreamIndexMultiAssetsServiceResponseComposition struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Underlying rate of the indices.
+	// Index code of the constituent rate.
 	UnderlyingInstrument string `protobuf:"bytes,1,opt,name=underlying_instrument,json=underlyingInstrument,proto3" json:"underlying_instrument,omitempty"`
-	// Base.
+	// Base asset of the constituent, for example "btc".
 	Base string `protobuf:"bytes,2,opt,name=base,proto3" json:"base,omitempty"`
-	// Quote.
+	// Quote asset of the constituent, for example "usd".
 	Quote string `protobuf:"bytes,3,opt,name=quote,proto3" json:"quote,omitempty"`
-	// Exchanges.
+	// Exchange codes the constituent rate is computed from, for example "cbse".
 	Exchanges []string `protobuf:"bytes,4,rep,name=exchanges,proto3" json:"exchanges,omitempty"`
-	// Data interval.
+	// Calculation window of the constituent's publication used.
 	InstrumentInterval *core.DataInterval `protobuf:"bytes,5,opt,name=instrument_interval,json=instrumentInterval,proto3" json:"instrument_interval,omitempty"`
-	// Currency conversion.
+	// Currency conversion applied to the constituent; "none" today.
 	CurrencyConversion string `protobuf:"bytes,6,opt,name=currency_conversion,json=currencyConversion,proto3" json:"currency_conversion,omitempty"`
-	// Timestamp (tick) of underlying rate ts.
+	// When Kaiko computed the constituent's publication used.
 	TsEvent       *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=ts_event,json=tsEvent,proto3" json:"ts_event,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -125,18 +126,19 @@ func (x *StreamIndexMultiAssetsServiceResponseComposition) GetTsEvent() *timesta
 	return nil
 }
 
-// StreamIndexMultiAssetsServiceResponsePair is the pair information for the rates used
+// StreamIndexMultiAssetsServiceResponsePair is one constituent's term in the index value:
+// underlying_price * weighting_factor * capping_factor * currency_conversion_factor.
 type StreamIndexMultiAssetsServiceResponsePair struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Underlying instrument of the indices.
+	// Index code of the constituent rate.
 	UnderlyingInstrument string `protobuf:"bytes,1,opt,name=underlying_instrument,json=underlyingInstrument,proto3" json:"underlying_instrument,omitempty"`
-	// Underlying price of the instrument.
+	// Price of the constituent rate used, in its quote asset.
 	UnderlyingPrice *wrapperspb.DoubleValue `protobuf:"bytes,2,opt,name=underlying_price,json=underlyingPrice,proto3" json:"underlying_price,omitempty"`
-	// Weighting factor of the instrument.
+	// Weighting factor of the constituent in the index.
 	WeightingFactor float64 `protobuf:"fixed64,3,opt,name=weighting_factor,json=weightingFactor,proto3" json:"weighting_factor,omitempty"`
-	// Capping factor of the instrument.
+	// Capping factor of the constituent, which limits its weight.
 	CappingFactor float64 `protobuf:"fixed64,4,opt,name=capping_factor,json=cappingFactor,proto3" json:"capping_factor,omitempty"`
-	// Currency conversion factor of the instrument.
+	// Factor converting the constituent's price into the index's quote asset.
 	CurrencyConversionFactor float64 `protobuf:"fixed64,5,opt,name=currency_conversion_factor,json=currencyConversionFactor,proto3" json:"currency_conversion_factor,omitempty"`
 	unknownFields            protoimpl.UnknownFields
 	sizeCache                protoimpl.SizeCache
@@ -207,14 +209,14 @@ func (x *StreamIndexMultiAssetsServiceResponsePair) GetCurrencyConversionFactor(
 	return 0
 }
 
-// StreamIndexMultiAssetsServiceResponsePrices is the prices informations on the pair used
+// StreamIndexMultiAssetsServiceResponsePrices is the index value and how it is computed.
 type StreamIndexMultiAssetsServiceResponsePrices struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Index value.
+	// The index value: the sum of the constituents' terms (see pairs), divided by divisor.
 	IndexValue float64 `protobuf:"fixed64,1,opt,name=index_value,json=indexValue,proto3" json:"index_value,omitempty"`
-	// Divisor.
+	// Divisor applied to the sum of the constituents' terms.
 	Divisor float64 `protobuf:"fixed64,2,opt,name=divisor,proto3" json:"divisor,omitempty"`
-	// StreamIndexMultiAssetsServiceResponsePair is the pair information for the rates used.
+	// One entry per constituent. Empty when the API key lacks access to the sources.
 	Pairs         []*StreamIndexMultiAssetsServiceResponsePair `protobuf:"bytes,3,rep,name=pairs,proto3" json:"pairs,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -271,24 +273,29 @@ func (x *StreamIndexMultiAssetsServiceResponsePrices) GetPairs() []*StreamIndexM
 	return nil
 }
 
-// StreamIndexServiceResponseV1
+// StreamIndexMultiAssetsServiceResponseV1 is one publication of a multi-asset index: its value
+// at one tick or fixing, computed from the latest publications of its constituent rates. The
+// stream sends one message per index per tick (real time) or per fixing.
 type StreamIndexMultiAssetsServiceResponseV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Event type.
+	// Kind of publication: real-time tick or fixing.
 	Commodity index_v1.StreamIndexCommodity `protobuf:"varint,1,opt,name=commodity,proto3,enum=kaikosdk.StreamIndexCommodity" json:"commodity,omitempty"`
-	// Index code.
+	// Index code of the multi-asset index.
 	IndexCode string `protobuf:"bytes,2,opt,name=index_code,json=indexCode,proto3" json:"index_code,omitempty"`
-	// Data interval.
+	// Span of the constituents' calculation windows: from the earliest start_time to the latest
+	// end_time among compositions.
 	Interval *core.DataInterval `protobuf:"bytes,3,opt,name=interval,proto3" json:"interval,omitempty"`
-	// Quote.
+	// Quote asset of the index value, for example "usd".
 	MainQuote string `protobuf:"bytes,4,opt,name=main_quote,json=mainQuote,proto3" json:"main_quote,omitempty"`
-	// List of rates used in indices.
+	// The constituents and their publications used. Empty when the API key lacks access to the
+	// sources.
 	Compositions []*StreamIndexMultiAssetsServiceResponseComposition `protobuf:"bytes,5,rep,name=compositions,proto3" json:"compositions,omitempty"`
-	// Price of the indice.
+	// The index value and its computation.
 	Price *StreamIndexMultiAssetsServiceResponsePrices `protobuf:"bytes,6,opt,name=price,proto3" json:"price,omitempty"`
-	// Event generation timestamp (event created by Kaiko), after normalization.
+	// The tick or fixing time this value is for.
 	TsEvent *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=ts_event,json=tsEvent,proto3" json:"ts_event,omitempty"`
-	// Timestamp of computation (differs from ts_event only if a buffer is applied, especially for real time data).
+	// When Kaiko computed the value. Later than ts_event when Kaiko waits a short buffer after
+	// the tick for the constituents to publish.
 	TsCompute *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=ts_compute,json=tsCompute,proto3" json:"ts_compute,omitempty"`
 	// True when this publication is a restatement correcting a previously
 	// published value.

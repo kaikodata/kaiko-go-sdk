@@ -23,15 +23,15 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// Side
+// TradeSide is the taker's side of the trade, when the exchange reports it.
 type StreamTradesResponseV1_TradeSide int32
 
 const (
-	// Unknown side (not specified).
+	// The exchange does not report the side.
 	StreamTradesResponseV1_UNKNOWN StreamTradesResponseV1_TradeSide = 0
-	// Buy side.
+	// The taker bought (a buy order filled against the book).
 	StreamTradesResponseV1_BUY StreamTradesResponseV1_TradeSide = 1
-	// Sell side.
+	// The taker sold (a sell order filled against the book).
 	StreamTradesResponseV1_SELL StreamTradesResponseV1_TradeSide = 2
 )
 
@@ -76,32 +76,33 @@ func (StreamTradesResponseV1_TradeSide) EnumDescriptor() ([]byte, []int) {
 	return file_sdk_stream_trades_v1_response_proto_rawDescGZIP(), []int{0, 0}
 }
 
-// StreamTradesResponseV1
+// StreamTradesResponseV1 is one trade executed on an exchange, normalized by Kaiko.
+// The stream sends one message per trade, as the exchange reports it.
 type StreamTradesResponseV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Additionnal properties, specific to the exchange.
+	// Exchange-specific properties that have no field of their own; often empty.
 	AdditionalProperties map[string]string `protobuf:"bytes,1,rep,name=additional_properties,json=additionalProperties,proto3" json:"additional_properties,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	// Amount / quantity of asset bought or sold, displayed in base currency.
+	// Quantity traded, in the base asset (BTC for btc-usd).
 	Amount float64 `protobuf:"fixed64,2,opt,name=amount,proto3" json:"amount,omitempty"`
-	// Instrument class, empty when instrument not mapped.
+	// Instrument class, for example "spot". Empty when Kaiko has not mapped the instrument yet.
 	Class string `protobuf:"bytes,3,opt,name=class,proto3" json:"class,omitempty"`
-	// Instrument code, empty when instrument not mapped.
+	// Instrument code, for example "btc-usd". Empty when Kaiko has not mapped the instrument yet.
 	Code string `protobuf:"bytes,4,opt,name=code,proto3" json:"code,omitempty"`
 	// Instrument exchange code, for example "cbse" (Coinbase).
 	Exchange string `protobuf:"bytes,5,opt,name=exchange,proto3" json:"exchange,omitempty"`
-	// Sequence ID for event. Sortable in lexicographic order.
+	// Kaiko's identifier for this event; it sorts as a plain string (lexicographic order).
 	SequenceId string `protobuf:"bytes,6,opt,name=sequence_id,json=sequenceId,proto3" json:"sequence_id,omitempty"`
-	// Trade ID, empty string when not present.
+	// The exchange's trade identifier; empty when the exchange gives none.
 	Id string `protobuf:"bytes,7,opt,name=id,proto3" json:"id,omitempty"`
-	// Price for the trade.
+	// Price of one unit of the base asset, in the quote asset (USD for btc-usd).
 	Price float64 `protobuf:"fixed64,8,opt,name=price,proto3" json:"price,omitempty"`
 	// Trade side.
 	Side StreamTradesResponseV1_TradeSide `protobuf:"varint,9,opt,name=side,proto3,enum=kaikosdk.StreamTradesResponseV1_TradeSide" json:"side,omitempty"`
-	// Timestamp of trade, when provided by the exchange.
+	// When the trade happened, as the exchange reports it; unset when the exchange gives no time.
 	TsExchange *core.TimestampValue `protobuf:"bytes,10,opt,name=ts_exchange,json=tsExchange,proto3" json:"ts_exchange,omitempty"`
-	// Timestamp of collection (event entered Kaiko's infrastructure), before nomalization.
+	// When Kaiko received the trade from the exchange.
 	TsCollection *core.TimestampValue `protobuf:"bytes,11,opt,name=ts_collection,json=tsCollection,proto3" json:"ts_collection,omitempty"`
-	// Event generation timestamp (event created by Kaiko), after normalization.
+	// When Kaiko published this message, after normalizing the trade.
 	TsEvent       *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=ts_event,json=tsEvent,proto3" json:"ts_event,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

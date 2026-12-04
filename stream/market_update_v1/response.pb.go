@@ -23,29 +23,30 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// StreamMarketUpdateType is event category for a market update.
+// StreamMarketUpdateType is what the event is.
 type StreamMarketUpdateResponseV1_StreamMarketUpdateType int32
 
 const (
-	// Unknown type.
+	// Not set.
 	StreamMarketUpdateResponseV1_UNKNOWN StreamMarketUpdateResponseV1_StreamMarketUpdateType = 0
-	// TRADE_BUY type.
+	// A trade where the taker bought.
 	StreamMarketUpdateResponseV1_TRADE_BUY StreamMarketUpdateResponseV1_StreamMarketUpdateType = 1
-	// TRADE_SELL type.
+	// A trade where the taker sold.
 	StreamMarketUpdateResponseV1_TRADE_SELL StreamMarketUpdateResponseV1_StreamMarketUpdateType = 2
-	// TRADE_UNKNOWN type.
+	// A trade whose side the exchange does not report.
 	StreamMarketUpdateResponseV1_TRADE_UNKNOWN StreamMarketUpdateResponseV1_StreamMarketUpdateType = 9
-	// BEST_ASK type.
+	// The best ask changed: price and amount are the new best ask.
 	StreamMarketUpdateResponseV1_BEST_ASK StreamMarketUpdateResponseV1_StreamMarketUpdateType = 3
-	// BEST_BID type.
+	// The best bid changed: price and amount are the new best bid.
 	StreamMarketUpdateResponseV1_BEST_BID StreamMarketUpdateResponseV1_StreamMarketUpdateType = 4
-	// UPDATED_ASK type.
+	// One ask level of the full order book changed.
 	StreamMarketUpdateResponseV1_UPDATED_ASK StreamMarketUpdateResponseV1_StreamMarketUpdateType = 5
-	// UPDATED_BID type.
+	// One bid level of the full order book changed.
 	StreamMarketUpdateResponseV1_UPDATED_BID StreamMarketUpdateResponseV1_StreamMarketUpdateType = 6
-	// SNAPSHOT type.
+	// The whole order book, in snapshot. The first full order book message of each instrument is a
+	// snapshot; later regular snapshots are not sent, so keep the book up to date from the level changes.
 	StreamMarketUpdateResponseV1_SNAPSHOT StreamMarketUpdateResponseV1_StreamMarketUpdateType = 7
-	// FORCE_SNAPSHOT type. Internal use only.
+	// A snapshot that may come at any time, also after the first one: replace your copy of the book with it.
 	StreamMarketUpdateResponseV1_FORCE_SNAPSHOT StreamMarketUpdateResponseV1_StreamMarketUpdateType = 8
 )
 
@@ -104,36 +105,38 @@ func (StreamMarketUpdateResponseV1_StreamMarketUpdateType) EnumDescriptor() ([]b
 	return file_sdk_stream_market_update_v1_response_proto_rawDescGZIP(), []int{0, 0}
 }
 
-// StreamMarketUpdateResponseV1
+// StreamMarketUpdateResponseV1 is one market event on one instrument: a trade, a change of the
+// best bid or ask, or a full order book snapshot or level change. commodity and update_type say which.
 type StreamMarketUpdateResponseV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Kind of commodity concerned by the market update.
+	// Kind of market data this event belongs to.
 	Commodity StreamMarketUpdateCommodity `protobuf:"varint,1,opt,name=commodity,proto3,enum=kaikosdk.StreamMarketUpdateCommodity" json:"commodity,omitempty"`
-	// Amount / quantity of asset bought or sold, displayed in base currency.
+	// Quantity, in the base asset (BTC for btc-usd): traded for a trade, available at the price level
+	// for a book event.
 	Amount float64 `protobuf:"fixed64,2,opt,name=amount,proto3" json:"amount,omitempty"`
-	// Instrument class, internal Kaiko classification denoting whether an instrument is a spot, future, perpetual future, or option.
+	// Instrument class, for example "spot", "future", "perpetual-future" or "option".
 	Class string `protobuf:"bytes,3,opt,name=class,proto3" json:"class,omitempty"`
-	// Instrument code (currency pair), for example btc-usd.
+	// Instrument code, for example "btc-usd".
 	Code string `protobuf:"bytes,4,opt,name=code,proto3" json:"code,omitempty"`
 	// Instrument exchange code, for example "cbse" (Coinbase).
 	Exchange string `protobuf:"bytes,5,opt,name=exchange,proto3" json:"exchange,omitempty"`
-	// Sequence ID for event. Sortable in lexicographic order.
+	// Kaiko's identifier for this event; it sorts as a plain string (lexicographic order).
 	SequenceId string `protobuf:"bytes,6,opt,name=sequence_id,json=sequenceId,proto3" json:"sequence_id,omitempty"`
-	// ID from exchange (trades only), empty string when not present.
+	// The exchange's identifier for the event (the trade ID for a trade); empty when the exchange gives none.
 	Id string `protobuf:"bytes,7,opt,name=id,proto3" json:"id,omitempty"`
-	// Price for quote currency.
+	// Price, in the quote asset (USD for btc-usd): the trade price, or the price of the book level.
 	Price float64 `protobuf:"fixed64,8,opt,name=price,proto3" json:"price,omitempty"`
-	// Timestamp of the event as provided by the exchange.
+	// When the event happened, as the exchange reports it; unset when the exchange gives no time.
 	TsExchange *core.TimestampValue `protobuf:"bytes,9,opt,name=ts_exchange,json=tsExchange,proto3" json:"ts_exchange,omitempty"`
-	// Timestamp of collection (event entered Kaiko's infrastructure), before nomalization.
+	// When Kaiko received the event from the exchange.
 	TsCollection *core.TimestampValue `protobuf:"bytes,10,opt,name=ts_collection,json=tsCollection,proto3" json:"ts_collection,omitempty"`
-	// Event generation timestamp (event created by Kaiko), after normalization.
+	// When Kaiko published this message, after normalizing the event.
 	TsEvent *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=ts_event,json=tsEvent,proto3" json:"ts_event,omitempty"`
-	// Event category for this update.
+	// What the event is: trade side, best bid or ask, book level change or snapshot.
 	UpdateType StreamMarketUpdateResponseV1_StreamMarketUpdateType `protobuf:"varint,12,opt,name=update_type,json=updateType,proto3,enum=kaikosdk.StreamMarketUpdateResponseV1_StreamMarketUpdateType" json:"update_type,omitempty"`
-	// Snapshot for this update.
+	// The order book, on SNAPSHOT and FORCE_SNAPSHOT events.
 	Snapshot *StreamMarketUpdateResponseV1_Snapshot `protobuf:"bytes,13,opt,name=snapshot,proto3" json:"snapshot,omitempty"`
-	// Additionnal properties, specific to the exchange.
+	// Exchange-specific properties that have no field of their own; often empty.
 	AdditionalProperties map[string]string `protobuf:"bytes,14,rep,name=additional_properties,json=additionalProperties,proto3" json:"additional_properties,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields        protoimpl.UnknownFields
 	sizeCache            protoimpl.SizeCache
@@ -267,12 +270,12 @@ func (x *StreamMarketUpdateResponseV1) GetAdditionalProperties() map[string]stri
 	return nil
 }
 
-// Snapshot is an orderbook snapshot.
+// Snapshot is the state of the order book.
 type StreamMarketUpdateResponseV1_Snapshot struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Asks is the list of asks of the orderbook.
+	// Ask (sell) levels of the book.
 	Asks []*StreamMarketUpdateResponseV1_Snapshot_Order `protobuf:"bytes,1,rep,name=asks,proto3" json:"asks,omitempty"`
-	// Bids is the list of bids of the orderbook.
+	// Bid (buy) levels of the book.
 	Bids          []*StreamMarketUpdateResponseV1_Snapshot_Order `protobuf:"bytes,2,rep,name=bids,proto3" json:"bids,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -322,12 +325,12 @@ func (x *StreamMarketUpdateResponseV1_Snapshot) GetBids() []*StreamMarketUpdateR
 	return nil
 }
 
-// Order is a amount at a price level.
+// Order is one price level of the book.
 type StreamMarketUpdateResponseV1_Snapshot_Order struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Amount / quantity of asset bought or sold, displayed in base currency.
+	// Quantity at this price, in the base asset (BTC for btc-usd).
 	Amount float64 `protobuf:"fixed64,1,opt,name=amount,proto3" json:"amount,omitempty"`
-	// Price for quote currency.
+	// Price of the level, in the quote asset (USD for btc-usd).
 	Price         float64 `protobuf:"fixed64,2,opt,name=price,proto3" json:"price,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

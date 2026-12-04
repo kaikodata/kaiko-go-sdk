@@ -22,10 +22,11 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// StreamOrderBookL2RequestV1 is the request message for the orderbook L2 stream.
+// StreamOrderBookL2RequestV1 selects the instruments whose live Level 2 order book is streamed.
 type StreamOrderBookL2RequestV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// InstrumentCriteria is instrument exchange, class and code, wildcard (*) can be used.
+	// Instruments to stream, for example exchange "cbse", class "spot", code "btc-usd".
+	// Required; wildcards and lists are allowed (see InstrumentCriteria).
 	InstrumentCriteria *core.InstrumentCriteria `protobuf:"bytes,1,opt,name=instrument_criteria,json=instrumentCriteria,proto3" json:"instrument_criteria,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
@@ -68,12 +69,15 @@ func (x *StreamOrderBookL2RequestV1) GetInstrumentCriteria() *core.InstrumentCri
 	return nil
 }
 
-// StreamOrderBookL2ReplayRequestV1 is the request message for the orderbook L2 stream.
+// StreamOrderBookL2ReplayRequestV1 selects the instruments and the time window of a Level 2
+// order book replay.
 type StreamOrderBookL2ReplayRequestV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// InstrumentCriteria is instrument exchange, class and code, wildcard (*) can be used.
+	// Instruments to replay, for example exchange "cbse", class "spot", code "btc-usd".
+	// Required; wildcards and lists are allowed (see InstrumentCriteria).
 	InstrumentCriteria *core.InstrumentCriteria `protobuf:"bytes,1,opt,name=instrument_criteria,json=instrumentCriteria,proto3" json:"instrument_criteria,omitempty"`
-	// Data interval for replay data.
+	// Time window to replay, matched on ts_collection: start inclusive, end exclusive. Both are required,
+	// start must not be after end and at most 48 hours ago; otherwise the call fails with INVALID_ARGUMENT.
 	Interval      *core.DataInterval `protobuf:"bytes,2,opt,name=interval,proto3" json:"interval,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

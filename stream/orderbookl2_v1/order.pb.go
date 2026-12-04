@@ -21,12 +21,13 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// Order is an individual order in the order book.
+// Order is one price level of the order book: the total quantity offered at one price.
 type Order struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Amount / quantity of asset bought or sold, displayed in base currency.
+	// Quantity at this price, in the base asset (BTC for btc-usd). In an UPDATE, it replaces the
+	// quantity previously at this price, and 0 means the level was removed.
 	Amount float64 `protobuf:"fixed64,1,opt,name=amount,proto3" json:"amount,omitempty"`
-	// Price for quote currency.
+	// Price of the level, in the quote asset (USD for btc-usd).
 	Price         float64 `protobuf:"fixed64,2,opt,name=price,proto3" json:"price,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

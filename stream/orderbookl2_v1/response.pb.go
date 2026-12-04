@@ -23,15 +23,16 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// StreamOrderBookL2UpdateType is the type of an order book event.
+// StreamOrderBookL2UpdateType says whether a message is a whole book or a change to it.
 type StreamOrderBookL2UpdateType int32
 
 const (
-	// Unknown type.
+	// Not set.
 	StreamOrderBookL2UpdateType_UNKNOWN StreamOrderBookL2UpdateType = 0
-	// Order book snapshot.
+	// The whole order book: replace your copy of the book with it. Each instrument's first message is a
+	// snapshot; later snapshots are not sent.
 	StreamOrderBookL2UpdateType_SNAPSHOT StreamOrderBookL2UpdateType = 1
-	// Order book update.
+	// Changed price levels only: apply each one to your copy of the book.
 	StreamOrderBookL2UpdateType_UPDATE StreamOrderBookL2UpdateType = 2
 )
 
@@ -76,30 +77,32 @@ func (StreamOrderBookL2UpdateType) EnumDescriptor() ([]byte, []int) {
 	return file_sdk_stream_orderbookl2_v1_response_proto_rawDescGZIP(), []int{0}
 }
 
-// StreamOrderBookL2ResponseV1 is the response of a Level 2 order book event.
+// StreamOrderBookL2ResponseV1 is one Level 2 order book event on one instrument: the whole
+// book (SNAPSHOT) or the price levels that changed (UPDATE).
 type StreamOrderBookL2ResponseV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Instrument class, for example "spot".
 	Class string `protobuf:"bytes,1,opt,name=class,proto3" json:"class,omitempty"`
-	// Instrument code (currency pair), for example btc-usd.
+	// Instrument code, for example "btc-usd".
 	Code string `protobuf:"bytes,2,opt,name=code,proto3" json:"code,omitempty"`
 	// Instrument exchange code, for example "cbse" (Coinbase).
 	Exchange string `protobuf:"bytes,3,opt,name=exchange,proto3" json:"exchange,omitempty"`
-	// Sequence ID for event. Sortable in lexicographic order.
+	// Kaiko's identifier for this event; it sorts as a plain string (lexicographic order).
 	SequenceId string `protobuf:"bytes,4,opt,name=sequence_id,json=sequenceId,proto3" json:"sequence_id,omitempty"`
-	// Event type.
+	// Whether this message is the whole book or a change to it.
 	UpdateType StreamOrderBookL2UpdateType `protobuf:"varint,5,opt,name=update_type,json=updateType,proto3,enum=kaikosdk.StreamOrderBookL2UpdateType" json:"update_type,omitempty"`
-	// Asks is the list of asks of the orderbook.
+	// Ask (sell) levels: all of them in a SNAPSHOT, the changed ones in an UPDATE; may be empty.
 	Asks []*Order `protobuf:"bytes,6,rep,name=asks,proto3" json:"asks,omitempty"`
-	// Bids is the list of bids of the orderbook.
+	// Bid (buy) levels: all of them in a SNAPSHOT, the changed ones in an UPDATE; may be empty.
 	Bids []*Order `protobuf:"bytes,7,rep,name=bids,proto3" json:"bids,omitempty"`
-	// Timestamp of the event as provided by the exchange.
+	// When the event happened, as the exchange reports it; unset when the exchange gives no time.
+	// On a SNAPSHOT it is close to the time Kaiko received the snapshot, not an exchange time.
 	TsExchange *core.TimestampValue `protobuf:"bytes,8,opt,name=ts_exchange,json=tsExchange,proto3" json:"ts_exchange,omitempty"`
-	// Timestamp of collection (event entered Kaiko's infrastructure), before nomalization.
+	// When Kaiko received the event from the exchange.
 	TsCollection *core.TimestampValue `protobuf:"bytes,9,opt,name=ts_collection,json=tsCollection,proto3" json:"ts_collection,omitempty"`
-	// Event generation timestamp (event created by Kaiko), after normalization.
+	// When Kaiko published this message, after normalizing the event.
 	TsEvent *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=ts_event,json=tsEvent,proto3" json:"ts_event,omitempty"`
-	// Additionnal properties, specific to the exchange.
+	// Exchange-specific properties that have no field of their own; often empty.
 	AdditionalProperties map[string]string `protobuf:"bytes,11,rep,name=additional_properties,json=additionalProperties,proto3" json:"additional_properties,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields        protoimpl.UnknownFields
 	sizeCache            protoimpl.SizeCache

@@ -26,10 +26,10 @@ const (
 //
 // The whole grid is published on request (detail), not only the resulting
 // price, so that a client can reproduce the arithmetic rather than trust it.
-// That is the difference between a number and a benchmark.
 type IndexOBRateGridPoint struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Cumulative size this point prices: s, 2s, ..., utilized_depth.
+	// Cumulative size this point prices, in the base asset: s, 2s, ..., utilized_depth, where s
+	// is the grid spacing.
 	V float64 `protobuf:"fixed64,1,opt,name=v,proto3" json:"v,omitempty"`
 	// Mid price-volume value at v: the average of the marginal ask and bid
 	// prices that complete that size.
@@ -255,21 +255,18 @@ func (x *IndexOBRateDetail) GetData() []*IndexOBRateGridPoint {
 	return nil
 }
 
-// StreamIndexOBRateResponseV1 is one published order-book-based index value,
+// StreamIndexOBRateResponseV1 is one published order-book-based index value (one fixing),
 // together with, on request, the whole calculation that produced it.
 //
-// It cannot reuse the trade-based index response: that message has nowhere to
-// carry the per-grid-point detail below, and the detail is the point. A client
-// holding this message with its detail and the consolidated book tick it names
-// can recompute the published value end to end.
+// A client holding this message with its detail and the consolidated book it names
+// (ob_timestamp, from StreamIndexAggregatedOBReplayServiceV1) can recompute the published value
+// end to end.
 type StreamIndexOBRateResponseV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Published index code, as configured, for example "KK_RFR_BTCUSD_OB".
 	IndexName string `protobuf:"bytes,1,opt,name=index_name,json=indexName,proto3" json:"index_name,omitempty"`
-	// The pair, for example "btc-usd". Carried from the consolidated book rather
-	// than configured here: the pair is a property of the source feed, so
-	// duplicating it in index configuration would let the two drift. Named
-	// `code` until IND-3020, on the same field number: the wire format is
+	// The pair, for example "btc-usd", as carried by the consolidated book the value was
+	// computed from. Formerly named `code`, on the same field number: the wire format is
 	// unchanged, only the name a client reads (JSON, generated getters) is.
 	Pair string `protobuf:"bytes,2,opt,name=pair,proto3" json:"pair,omitempty"`
 	// Instrument class. See https://docs.kaiko.com/?python#instruments.
@@ -277,14 +274,12 @@ type StreamIndexOBRateResponseV1 struct {
 	// Name of the consolidated feed this value was computed from.
 	SourceFeed string `protobuf:"bytes,4,opt,name=source_feed,json=sourceFeed,proto3" json:"source_feed,omitempty"`
 	// Exchange codes the source feed is configured with, ascending, whether or
-	// not they contributed (IND-2914). Carried through from the consolidated
-	// tick: an exchange listed here and not in contributing_exchanges was left
-	// out of the book this value was computed from.
+	// not they contributed. An exchange listed here and not in contributing_exchanges
+	// was left out of the book this value was computed from.
 	ExchangeList []string `protobuf:"bytes,17,rep,name=exchange_list,json=exchangeList,proto3" json:"exchange_list,omitempty"` // protolint:disable:this REPEATED_FIELD_NAMES_PLURALIZED
 	// Exchange codes that contributed to the book this value was computed from,
-	// ascending. Carried through from the consolidated tick, so a thin
-	// composition is visible on the rate itself rather than only upstream.
-	// Named exchanges until IND-2914; same field number.
+	// ascending, so a thin composition is visible on the rate itself.
+	// Formerly named `exchanges`, on the same field number.
 	ContributingExchanges []string `protobuf:"bytes,5,rep,name=contributing_exchanges,json=contributingExchanges,proto3" json:"contributing_exchanges,omitempty"`
 	// Effective time of the consolidated book this value was computed from: the
 	// ts_event of that book, carried through unchanged, so the book can be
@@ -296,8 +291,8 @@ type StreamIndexOBRateResponseV1 struct {
 	// Fixing time: the instant this value was computed for, as scheduled by the
 	// index's publication interval.
 	//
-	// For debugging: it tells a missing or repeated fixing from a normal one.
-	// ob_timestamp cannot, because two fixings can be priced on the same book.
+	// It tells a missing or repeated fixing from a normal one; ob_timestamp
+	// cannot, because two fixings can be priced on the same book.
 	// Two values with the same timestamp are the same fixing published
 	// twice (for example after a restart); two values with the same ob_timestamp
 	// may be two different fixings.
@@ -305,8 +300,8 @@ type StreamIndexOBRateResponseV1 struct {
 	// The published index value, rounded to the configured precision.
 	//
 	// Equal to the sum of detail.data[].weighted_price to within that precision.
-	// Absent, not zero, when the rate could not be calculated for this fixing
-	// (IND-3026): the message is still published, so a client can tell a fixing
+	// Absent, not zero, when the rate could not be calculated for this fixing:
+	// the message is still published, so a client can tell a fixing
 	// without a price from a lost message, and it then has no detail,
 	// ob_timestamp or contributing_exchanges either. A zero would be
 	// indistinguishable from a real quote.
@@ -318,7 +313,7 @@ type StreamIndexOBRateResponseV1 struct {
 	// from is named by ob_timestamp, so a client can tell the two apart: two
 	// values computed from the same book share ob_timestamp and differ here.
 	TsEvent *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=ts_event,json=tsEvent,proto3" json:"ts_event,omitempty"`
-	// Sequence ID for event. Sortable in lexicographic order.
+	// Kaiko's identifier for this message; it sorts as a plain string (lexicographic order).
 	SequenceId    string `protobuf:"bytes,12,opt,name=sequence_id,json=sequenceId,proto3" json:"sequence_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

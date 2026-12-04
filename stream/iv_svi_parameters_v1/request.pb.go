@@ -22,12 +22,16 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// StreamIvSviParametersRequestV1 is IV SVI parameter stream request.
+// StreamIvSviParametersRequestV1 selects the implied volatility surfaces to stream, by base asset,
+// quote asset and set of exchanges. Kaiko computes a fixed list of combinations; a request that
+// matches none of them fails with FAILED_PRECONDITION, and the error message lists the valid ones.
 type StreamIvSviParametersRequestV1 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// base/quote assets. wildcard is supported for both base and quote assets.
+	// Base and quote assets, for example base "btc" and quote "usd". Each takes an exact value or "*"
+	// for any value.
 	Assets *core.Assets `protobuf:"bytes,1,opt,name=assets,proto3" json:"assets,omitempty"`
-	// Exchanges. wildcard is supported.
+	// Exchanges whose options the surface is computed from, for example "drbt" (Deribit), or "*" for
+	// any. Not a filter list: a value other than "*" must equal a computed set as written.
 	Exchanges     string `protobuf:"bytes,2,opt,name=exchanges,proto3" json:"exchanges,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

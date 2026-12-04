@@ -22,15 +22,15 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// EventType is event category for a value.
+// EventType is the side of the book the value is for.
 type StreamAggregatedQuoteResponseV2_EventType int32
 
 const (
-	// Unknown type.
+	// Side not known. Not expected on this stream.
 	StreamAggregatedQuoteResponseV2_UNKNOWN StreamAggregatedQuoteResponseV2_EventType = 0
-	// BEST_ASK type.
+	// Best ask: the lowest sell offers.
 	StreamAggregatedQuoteResponseV2_BEST_ASK StreamAggregatedQuoteResponseV2_EventType = 1
-	// BEST_BID type.
+	// Best bid: the highest buy offers.
 	StreamAggregatedQuoteResponseV2_BEST_BID StreamAggregatedQuoteResponseV2_EventType = 2
 )
 
@@ -75,12 +75,14 @@ func (StreamAggregatedQuoteResponseV2_EventType) EnumDescriptor() ([]byte, []int
 	return file_sdk_stream_aggregated_quote_v2_response_proto_rawDescGZIP(), []int{1, 0}
 }
 
-// StreamAggregatedQuoteValue is wrapper for update values.
+// StreamAggregatedQuoteValue is an aggregated best quote: a price and the quantity behind it.
+// Both are decimal numbers carried as strings, for example "64123.5".
 type StreamAggregatedQuoteValue struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Price of top of book entry.
+	// Average of the exchanges' best prices on this side over the window, weighted by the
+	// quantity quoted at each, in the quote asset (USD for btc-usd).
 	Price string `protobuf:"bytes,1,opt,name=price,proto3" json:"price,omitempty"`
-	// Volume of top of book entry.
+	// Total quantity quoted at those best prices, in the base asset (BTC for btc-usd).
 	Volume        string `protobuf:"bytes,2,opt,name=volume,proto3" json:"volume,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -130,24 +132,26 @@ func (x *StreamAggregatedQuoteValue) GetVolume() string {
 	return ""
 }
 
-// StreamAggregatedQuoteResponseV2
+// StreamAggregatedQuoteResponseV2 is the aggregated best bid or best ask of one instrument
+// (class and code), combined across exchanges over a sliding window. Each update sends one
+// message per instrument and side. Live updates come at a fixed cadence set by Kaiko.
 type StreamAggregatedQuoteResponseV2 struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Aggregate (interval).
+	// Length of the sliding window the value is computed over, as a duration string such as "1m0s".
 	Aggregate string `protobuf:"bytes,1,opt,name=aggregate,proto3" json:"aggregate,omitempty"`
-	// Instrument class. See https://docs.kaiko.com/?python#instruments.
+	// Instrument class, for example "spot".
 	InstrumentClass string `protobuf:"bytes,2,opt,name=instrument_class,json=instrumentClass,proto3" json:"instrument_class,omitempty"`
-	// Instrument code. See https://docs.kaiko.com/?python#instruments.
+	// Instrument code, for example "btc-usd".
 	Code string `protobuf:"bytes,3,opt,name=code,proto3" json:"code,omitempty"`
-	// Event type is ASK or BID.
+	// Side of the book: best bid or best ask.
 	EventType StreamAggregatedQuoteResponseV2_EventType `protobuf:"varint,4,opt,name=event_type,json=eventType,proto3,enum=kaikosdk.StreamAggregatedQuoteResponseV2_EventType" json:"event_type,omitempty"`
-	// Timestamp of event.
+	// Live: when Kaiko computed the value. Replay: the end of the step the value covers.
 	TsEvent *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=ts_event,json=tsEvent,proto3" json:"ts_event,omitempty"`
-	// Vetted is update value (price and volume) using Kaiko vetted exchanges list.
-	// Field is absent if the ticker has no update during the aggregate inerval or asset is not covered by vetted exchange list.
+	// Value computed from Kaiko's vetted exchange list only. Absent when no vetted exchange
+	// quoted the instrument during the window.
 	Vetted *StreamAggregatedQuoteValue `protobuf:"bytes,6,opt,name=vetted,proto3" json:"vetted,omitempty"`
-	// Unvetted value is same as value, but includes all exchanges covered by Kaiko Top Of Book Stream for computation.
-	// This should be used whenever an asset is not part of the vetted list.
+	// Same as vetted, but computed from every exchange Kaiko collects top of book from. Only filled
+	// when the request sets include_unvetted_price; absent when no exchange quoted the instrument.
 	Unvetted      *StreamAggregatedQuoteValue `protobuf:"bytes,7,opt,name=unvetted,proto3" json:"unvetted,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
